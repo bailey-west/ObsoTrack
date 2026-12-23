@@ -5,6 +5,17 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ObsoTrak™</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = { darkMode: 'class' };
+    </script>
+    <script>
+        // Prevent theme flash before paint
+        (function() {
+            const pref = localStorage.getItem('obsotrak_theme') || 'system';
+            const isDark = pref === 'dark' || (pref === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+            if (isDark) document.documentElement.classList.add('dark');
+        })();
+    </script>
     <script src="https://unpkg.com/lucide@latest"></script>
     <style>
         body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
@@ -12,48 +23,67 @@
         .slot-pill { transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1); }
         .slot-pill:hover { transform: translateY(-2px); box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1); }
         .smooth-collapse { transition: max-height 0.3s ease-in-out, opacity 0.3s ease-in-out; }
+        color-scheme: light dark;
     </style>
 </head>
-<body class="bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-slate-50 via-slate-100 to-blue-50 min-h-screen text-slate-800">
+<body class="bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-slate-50 via-slate-100 to-blue-50 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950 min-h-screen text-slate-800 dark:text-slate-100 transition-colors duration-200">
 
     <div id="mainAppContent" class="max-w-7xl mx-auto p-4 sm:p-6 lg:p-8 hidden">
-        <header class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-10 gap-4 bg-white/60 backdrop-blur-md p-6 rounded-2xl shadow-sm border border-white/50 relative">
+        <header class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-4 bg-white/70 dark:bg-slate-900/70 backdrop-blur-md p-6 rounded-2xl shadow-sm border border-white/60 dark:border-slate-800 relative">
             <div>
-                <h1 id="appHeaderTitle" class="text-3xl font-extrabold bg-clip-text text-transparent bg-gradient-to-r from-slate-900 to-slate-600 tracking-tight">ObsoTrak™</h1>
-                <p class="text-slate-500 mt-1 font-medium">Observations & Coachings</p>
+                <h1 id="appHeaderTitle" class="text-3xl font-extrabold bg-clip-text text-transparent bg-gradient-to-r from-slate-900 to-slate-600 dark:from-white dark:to-slate-300 tracking-tight">ObsoTrak™</h1>
+                <p class="text-slate-500 dark:text-slate-400 mt-1 font-medium">Observations &amp; Coachings</p>
             </div>
-            <div class="flex items-center gap-3 sm:gap-4 flex-wrap">
-                <button onclick="openStoreSelect()" class="p-2.5 bg-white text-slate-500 hover:text-indigo-600 rounded-xl shadow-sm border border-slate-100 hover:border-indigo-100 transition-all focus:outline-none flex items-center gap-2" title="Switch Store">
+            <div class="flex items-center gap-2.5 sm:gap-3 flex-wrap">
+                <button data-action="open-store-select" class="p-2.5 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-indigo-400 rounded-xl shadow-sm border border-slate-100 dark:border-slate-700 hover:border-indigo-100 dark:hover:border-indigo-500/40 transition-all focus:outline-none flex items-center gap-2" title="Switch Store">
                     <i data-lucide="building" class="w-5 h-5"></i>
                     <span class="hidden sm:inline text-sm font-bold">Switch Store</span>
                 </button>
-                
-                <button id="upgradeBtn" onclick="openUpgradeModal()" class="hidden items-center gap-2 text-xs sm:text-sm bg-blue-50 text-blue-600 hover:bg-blue-100 border border-blue-200 font-bold px-3 py-2 sm:px-4 sm:py-2.5 rounded-xl transition-all shadow-sm" title="Save Progress">
-                    <i data-lucide="save" class="w-4 h-4"></i>
-                    <span class="hidden sm:inline">Save Progress</span>
-                </button>
-                
+
                 <!-- Expanded Month Selector with Progress Bar -->
-                <div class="flex flex-col bg-white p-1.5 rounded-xl shadow-sm border border-slate-100 min-w-[190px]" id="monthSelectorContainer">
+                <div class="flex flex-col bg-white dark:bg-slate-800 p-1.5 rounded-xl shadow-sm border border-slate-100 dark:border-slate-700 min-w-[195px]" id="monthSelectorContainer">
                     <div class="flex items-center gap-1.5">
-                        <label for="monthSelect" class="text-xs sm:text-sm font-semibold text-slate-500 pl-2">Fiscal Month:</label>
-                        <select id="monthSelect" class="bg-slate-50 border-none text-slate-900 text-xs sm:text-sm rounded-lg focus:ring-2 focus:ring-blue-500 block p-1.5 font-bold cursor-pointer transition-shadow flex-grow outline-none"></select>
+                        <label for="monthSelect" class="text-xs sm:text-sm font-semibold text-slate-500 dark:text-slate-400 pl-2">Fiscal Month:</label>
+                        <select id="monthSelect" class="bg-slate-50 dark:bg-slate-900 border-none text-slate-900 dark:text-slate-100 text-xs sm:text-sm rounded-lg focus:ring-2 focus:ring-blue-500 block p-1.5 font-bold cursor-pointer transition-shadow flex-grow outline-none"></select>
                     </div>
                     <div id="monthProgressBar" class="px-2 pb-1 pt-1 hidden w-full">
                         <!-- Populated by JS -->
                     </div>
                 </div>
 
-                <button onclick="signOutUser()" class="p-2.5 bg-white text-slate-400 hover:text-red-500 rounded-xl shadow-sm border border-slate-100 hover:border-red-100 transition-all focus:outline-none" title="Sign Out">
+                <!-- Theme Toggle -->
+                <button id="themeToggleBtn" data-action="cycle-theme" class="p-2.5 bg-white dark:bg-slate-800 text-slate-500 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 rounded-xl shadow-sm border border-slate-100 dark:border-slate-700 transition-all focus:outline-none" title="Theme: System">
+                    <i data-lucide="monitor" class="w-5 h-5"></i>
+                </button>
+
+                <button data-action="sign-out" class="p-2.5 bg-white dark:bg-slate-800 text-slate-400 hover:text-red-500 dark:hover:text-red-400 rounded-xl shadow-sm border border-slate-100 dark:border-slate-700 hover:border-red-100 dark:hover:border-red-500/40 transition-all focus:outline-none" title="Sign Out">
                     <i data-lucide="log-out" class="w-5 h-5"></i>
                 </button>
             </div>
         </header>
 
-        <section class="bg-white/80 backdrop-blur-sm rounded-2xl shadow-sm border border-white overflow-hidden mb-8 transition-all duration-300 hover:shadow-md">
-            <div class="p-4 sm:p-5 border-b border-slate-100/50 flex justify-between items-center cursor-pointer select-none hover:bg-slate-50/50 transition-colors" onclick="toggleSection('staffSection')">
-                <h2 class="text-lg font-bold flex items-center text-slate-800">
-                    <div class="p-2 bg-blue-100 text-blue-600 rounded-xl mr-3 shadow-sm">
+        <!-- Quick Filter & Export Bar -->
+        <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-3 mb-6 bg-white/70 dark:bg-slate-900/70 backdrop-blur-sm p-3.5 rounded-2xl shadow-sm border border-white/60 dark:border-slate-800">
+            <div class="flex items-center gap-2 flex-wrap" id="filterBar">
+                <!-- Populated by JS -->
+            </div>
+            <div class="flex items-center gap-2 shrink-0 self-end md:self-auto">
+                <button data-action="copy-summary" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200/80 dark:border-slate-700 transition-all">
+                    <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                    Copy Summary
+                </button>
+                <button data-action="export-csv" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 border border-indigo-200/80 dark:border-indigo-800 transition-all">
+                    <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                    Export CSV
+                </button>
+            </div>
+        </div>
+
+        <!-- Team Members Section -->
+        <section class="bg-white/80 dark:bg-slate-900/80 backdrop-blur-sm rounded-2xl shadow-sm border border-white dark:border-slate-800 overflow-hidden mb-8 transition-all duration-300 hover:shadow-md">
+            <div class="p-4 sm:p-5 border-b border-slate-100/50 dark:border-slate-800 flex justify-between items-center cursor-pointer select-none hover:bg-slate-50/50 dark:hover:bg-slate-800/40 transition-colors" data-action="toggle-section" data-section="staffSection">
+                <h2 class="text-lg font-bold flex items-center text-slate-800 dark:text-slate-100">
+                    <div class="p-2 bg-blue-100 dark:bg-blue-950/70 text-blue-600 dark:text-blue-400 rounded-xl mr-3 shadow-sm">
                         <i data-lucide="users" class="w-5 h-5"></i>
                     </div>
                     Team Members
@@ -61,43 +91,38 @@
                 <i data-lucide="chevron-down" id="staffSection-icon" class="w-5 h-5 text-slate-400 transition-transform duration-300 -rotate-90"></i>
             </div>
             <div id="staffSection" class="hidden p-4 sm:p-6">
-                
-                <div class="mb-6 pb-6 border-b border-slate-100">
-                    <h3 class="text-sm font-bold text-slate-500 mb-3 uppercase tracking-wider">Managers</h3>
-                    <div class="flex flex-wrap gap-2.5 mb-4" id="managerContainer">
-                        <!-- Populated by JS -->
-                    </div>
+                <div class="mb-6 pb-6 border-b border-slate-100 dark:border-slate-800">
+                    <h3 class="text-sm font-bold text-slate-500 dark:text-slate-400 mb-3 uppercase tracking-wider">Managers</h3>
+                    <div class="flex flex-wrap gap-2.5 mb-4" id="managerContainer"></div>
                     <div class="flex gap-3 max-w-md">
-                        <input type="text" id="newManagerName" placeholder="New manager name..." class="bg-white border border-slate-200 text-slate-900 text-sm rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 shadow-sm transition-all outline-none">
-                        <button onclick="addManager()" class="text-slate-700 bg-slate-100 hover:bg-slate-200 focus:ring-4 focus:ring-slate-100 font-semibold rounded-xl text-sm px-5 py-2.5 focus:outline-none transition-all duration-200 whitespace-nowrap">
+                        <input type="text" id="newManagerName" placeholder="New manager name..." class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 text-sm rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 shadow-sm transition-all outline-none">
+                        <button data-action="add-manager" class="text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 font-semibold rounded-xl text-sm px-5 py-2.5 focus:outline-none transition-all duration-200 whitespace-nowrap">
                             Add Manager
                         </button>
                     </div>
                 </div>
 
                 <div>
-                    <h3 class="text-sm font-bold text-slate-500 mb-3 uppercase tracking-wider flex items-center">
+                    <h3 class="text-sm font-bold text-slate-500 dark:text-slate-400 mb-3 uppercase tracking-wider flex items-center flex-wrap gap-1">
                         Staff Members
-                        <span class="text-xs font-medium normal-case text-slate-400 ml-2">(Click a member to assign a manager)</span>
+                        <span class="text-xs font-medium normal-case text-slate-400 dark:text-slate-500 ml-1">(Click a member for manager, LOA &amp; custom targets)</span>
                     </h3>
-                    <div class="flex flex-wrap gap-2.5" id="staffContainer">
-                        <!-- Populated by JS -->
-                    </div>
+                    <div class="flex flex-wrap gap-2.5" id="staffContainer"></div>
                     <div class="mt-6 flex gap-3 max-w-md">
-                        <input type="text" id="newStaffName" placeholder="New staff name..." class="bg-white border border-slate-200 text-slate-900 text-sm rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 shadow-sm transition-all outline-none">
-                        <button onclick="addStaff()" class="text-white bg-blue-600 hover:bg-blue-700 hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0 focus:ring-4 focus:ring-blue-300 font-semibold rounded-xl text-sm px-5 py-2.5 focus:outline-none transition-all duration-200 whitespace-nowrap">
+                        <input type="text" id="newStaffName" placeholder="New staff name..." class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 text-sm rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 shadow-sm transition-all outline-none">
+                        <button data-action="add-staff" class="text-white bg-blue-600 hover:bg-blue-700 hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0 focus:ring-4 focus:ring-blue-300 dark:focus:ring-blue-800 font-semibold rounded-xl text-sm px-5 py-2.5 focus:outline-none transition-all duration-200 whitespace-nowrap">
                             Add Staff
                         </button>
                     </div>
                 </div>
-
             </div>
         </section>
 
-        <section class="bg-white/80 backdrop-blur-sm rounded-2xl shadow-sm border border-white overflow-hidden mb-8 transition-all duration-300 hover:shadow-md">
-            <div class="p-4 sm:p-5 border-b border-slate-100/50 flex justify-between items-center cursor-pointer select-none hover:bg-slate-50/50 transition-colors" onclick="toggleSection('goalSection')">
-                <h2 class="text-lg font-bold flex items-center text-slate-800">
-                    <div class="p-2 bg-rose-100 text-rose-600 rounded-xl mr-3 shadow-sm">
+        <!-- SMART Goals Section -->
+        <section class="bg-white/80 dark:bg-slate-900/80 backdrop-blur-sm rounded-2xl shadow-sm border border-white dark:border-slate-800 overflow-hidden mb-8 transition-all duration-300 hover:shadow-md">
+            <div class="p-4 sm:p-5 border-b border-slate-100/50 dark:border-slate-800 flex justify-between items-center cursor-pointer select-none hover:bg-slate-50/50 dark:hover:bg-slate-800/40 transition-colors" data-action="toggle-section" data-section="goalSection">
+                <h2 class="text-lg font-bold flex items-center text-slate-800 dark:text-slate-100">
+                    <div class="p-2 bg-rose-100 dark:bg-rose-950/70 text-rose-600 dark:text-rose-400 rounded-xl mr-3 shadow-sm">
                         <i data-lucide="target" class="w-5 h-5"></i>
                     </div>
                     SMART Goals
@@ -105,122 +130,114 @@
                 <i data-lucide="chevron-down" id="goalSection-icon" class="w-5 h-5 text-slate-400 transition-transform duration-300 -rotate-90"></i>
             </div>
             <div id="goalSection" class="hidden overflow-x-auto">
-                <table class="w-full text-sm text-left text-slate-600">
-                    <thead class="text-xs text-slate-500 uppercase bg-slate-50/80 border-b border-slate-200/60">
+                <table class="w-full text-sm text-left text-slate-600 dark:text-slate-300">
+                    <thead class="text-xs text-slate-500 dark:text-slate-400 uppercase bg-slate-50/80 dark:bg-slate-800/60 border-b border-slate-200/60 dark:border-slate-700/60">
                         <tr>
-                            <th scope="col" class="px-6 py-4 font-bold tracking-wider w-48">Staff Member</th>
+                            <th scope="col" class="px-6 py-4 font-bold tracking-wider w-56">Staff Member</th>
                             <th scope="col" class="px-6 py-4 font-bold tracking-wider">Current Active Goal</th>
                             <th scope="col" class="px-6 py-4 text-right font-bold tracking-wider w-24">Action</th>
                         </tr>
                     </thead>
-                    <tbody id="goalTableBody" class="divide-y divide-slate-100/60">
-                    </tbody>
+                    <tbody id="goalTableBody" class="divide-y divide-slate-100/60 dark:divide-slate-800"></tbody>
                 </table>
             </div>
         </section>
 
-        <section class="bg-white/80 backdrop-blur-sm rounded-2xl shadow-sm border border-white overflow-hidden mb-8 transition-all duration-300 hover:shadow-md">
-            <div class="p-4 sm:p-5 border-b border-slate-100/50 flex justify-between items-center cursor-pointer select-none hover:bg-slate-50/50 transition-colors" onclick="toggleSection('obsSection')">
-                <h2 class="text-lg font-bold flex items-center text-slate-800">
-                    <div class="p-2 bg-indigo-100 text-indigo-600 rounded-xl mr-3 shadow-sm">
+        <!-- Observations Section -->
+        <section class="bg-white/80 dark:bg-slate-900/80 backdrop-blur-sm rounded-2xl shadow-sm border border-white dark:border-slate-800 overflow-hidden mb-8 transition-all duration-300 hover:shadow-md">
+            <div class="p-4 sm:p-5 border-b border-slate-100/50 dark:border-slate-800 flex justify-between items-center cursor-pointer select-none hover:bg-slate-50/50 dark:hover:bg-slate-800/40 transition-colors" data-action="toggle-section" data-section="obsSection">
+                <h2 class="text-lg font-bold flex items-center text-slate-800 dark:text-slate-100">
+                    <div class="p-2 bg-indigo-100 dark:bg-indigo-950/70 text-indigo-600 dark:text-indigo-400 rounded-xl mr-3 shadow-sm">
                         <i data-lucide="eye" class="w-5 h-5"></i>
                     </div>
                     Observations
                 </h2>
-                <div class="flex items-center gap-3 sm:gap-4" id="obsHeaderRight">
-                    <!-- Populated by JS -->
-                </div>
+                <div class="flex items-center gap-3 sm:gap-4" id="obsHeaderRight"></div>
             </div>
-            <div id="obsSection" class="hidden overflow-x-auto">
-                <table class="w-full text-sm text-left text-slate-600">
-                    <thead class="text-xs text-slate-500 uppercase bg-slate-50/80 border-b border-slate-200/60">
+            <div id="obsSection" class="overflow-x-auto">
+                <table class="w-full text-sm text-left text-slate-600 dark:text-slate-300">
+                    <thead class="text-xs text-slate-500 dark:text-slate-400 uppercase bg-slate-50/80 dark:bg-slate-800/60 border-b border-slate-200/60 dark:border-slate-700/60">
                         <tr>
-                            <th scope="col" class="px-6 py-4 font-bold tracking-wider w-48">Staff Member</th>
-                            <th scope="col" class="px-6 py-4 font-bold tracking-wider w-32">Progress</th>
-                            <th scope="col" class="px-6 py-4 font-bold tracking-wider">Entries (Click to delete)</th>
+                            <th scope="col" class="px-6 py-4 font-bold tracking-wider w-56">Staff Member</th>
+                            <th scope="col" class="px-6 py-4 font-bold tracking-wider w-36">Progress</th>
+                            <th scope="col" class="px-6 py-4 font-bold tracking-wider">Entries (Click slot to add, pill to delete)</th>
                             <th scope="col" class="px-6 py-4 text-right font-bold tracking-wider w-24">Action</th>
                         </tr>
                     </thead>
-                    <tbody id="obsTableBody" class="divide-y divide-slate-100/60">
-                    </tbody>
+                    <tbody id="obsTableBody" class="divide-y divide-slate-100/60 dark:divide-slate-800"></tbody>
                 </table>
             </div>
         </section>
 
-        <section class="bg-white/80 backdrop-blur-sm rounded-2xl shadow-sm border border-white overflow-hidden mb-8 transition-all duration-300 hover:shadow-md">
-            <div class="p-4 sm:p-5 border-b border-slate-100/50 flex justify-between items-center cursor-pointer select-none hover:bg-slate-50/50 transition-colors" onclick="toggleSection('coachSection')">
-                <h2 class="text-lg font-bold flex items-center text-slate-800">
-                    <div class="p-2 bg-emerald-100 text-emerald-600 rounded-xl mr-3 shadow-sm">
+        <!-- Coaching Sessions Section -->
+        <section class="bg-white/80 dark:bg-slate-900/80 backdrop-blur-sm rounded-2xl shadow-sm border border-white dark:border-slate-800 overflow-hidden mb-8 transition-all duration-300 hover:shadow-md">
+            <div class="p-4 sm:p-5 border-b border-slate-100/50 dark:border-slate-800 flex justify-between items-center cursor-pointer select-none hover:bg-slate-50/50 dark:hover:bg-slate-800/40 transition-colors" data-action="toggle-section" data-section="coachSection">
+                <h2 class="text-lg font-bold flex items-center text-slate-800 dark:text-slate-100">
+                    <div class="p-2 bg-emerald-100 dark:bg-emerald-950/70 text-emerald-600 dark:text-emerald-400 rounded-xl mr-3 shadow-sm">
                         <i data-lucide="message-square" class="w-5 h-5"></i>
                     </div>
                     Coaching Sessions
                 </h2>
-                <div class="flex items-center gap-3 sm:gap-4" id="coachHeaderRight">
-                    <!-- Populated by JS -->
-                </div>
+                <div class="flex items-center gap-3 sm:gap-4" id="coachHeaderRight"></div>
             </div>
-            <div id="coachSection" class="hidden overflow-x-auto">
-                <table class="w-full text-sm text-left text-slate-600">
-                    <thead class="text-xs text-slate-500 uppercase bg-slate-50/80 border-b border-slate-200/60">
+            <div id="coachSection" class="overflow-x-auto">
+                <table class="w-full text-sm text-left text-slate-600 dark:text-slate-300">
+                    <thead class="text-xs text-slate-500 dark:text-slate-400 uppercase bg-slate-50/80 dark:bg-slate-800/60 border-b border-slate-200/60 dark:border-slate-700/60">
                         <tr>
-                            <th scope="col" class="px-6 py-4 font-bold tracking-wider w-48">Staff Member</th>
-                            <th scope="col" class="px-6 py-4 font-bold tracking-wider w-32">Progress</th>
-                            <th scope="col" class="px-6 py-4 font-bold tracking-wider">Entries (Click to delete)</th>
+                            <th scope="col" class="px-6 py-4 font-bold tracking-wider w-56">Staff Member</th>
+                            <th scope="col" class="px-6 py-4 font-bold tracking-wider w-36">Progress</th>
+                            <th scope="col" class="px-6 py-4 font-bold tracking-wider">Entries (Click slot to add, pill to delete)</th>
                             <th scope="col" class="px-6 py-4 text-right font-bold tracking-wider w-24">Action</th>
                         </tr>
                     </thead>
-                    <tbody id="coachTableBody" class="divide-y divide-slate-100/60">
-                    </tbody>
+                    <tbody id="coachTableBody" class="divide-y divide-slate-100/60 dark:divide-slate-800"></tbody>
                 </table>
             </div>
         </section>
     </div>
 
     <!-- Store Selection Modal -->
-    <div id="storeModal" class="fixed inset-0 bg-slate-900/80 backdrop-blur-md flex items-center justify-center z-[90] transition-opacity hidden">
-        <div class="bg-white rounded-3xl shadow-2xl max-w-2xl w-full mx-4 overflow-hidden transform transition-all p-8 relative">
+    <div id="storeModal" class="fixed inset-0 bg-slate-900/80 backdrop-blur-md flex items-center justify-center z-[90] transition-opacity hidden" data-modal="storeModal">
+        <div class="bg-white dark:bg-slate-900 border border-transparent dark:border-slate-800 rounded-3xl shadow-2xl max-w-2xl w-full mx-4 overflow-hidden transform transition-all p-8 relative">
             <div class="text-center mb-8">
-                <div class="w-16 h-16 bg-indigo-100 text-indigo-600 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-sm">
+                <div class="w-16 h-16 bg-indigo-100 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-sm">
                     <i data-lucide="map-pin" class="w-8 h-8"></i>
                 </div>
-                <h3 class="text-3xl font-extrabold text-slate-900 mb-2">Select Your Store</h3>
-                <p class="text-base text-slate-500 font-medium">Choose a location to view and manage its data.</p>
+                <h3 class="text-3xl font-extrabold text-slate-900 dark:text-white mb-2">Select Your Store</h3>
+                <p class="text-base text-slate-500 dark:text-slate-400 font-medium">Choose a location to view and manage its data.</p>
             </div>
-            
-            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4" id="storeGrid">
-                <!-- Populated by JS -->
-            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4" id="storeGrid"></div>
         </div>
     </div>
 
     <!-- Authentication Modal -->
     <div id="authModal" class="fixed inset-0 bg-slate-900/80 backdrop-blur-md flex items-center justify-center z-[100] transition-opacity hidden">
-        <div class="bg-white rounded-3xl shadow-2xl max-w-sm w-full mx-4 overflow-hidden transform transition-all p-8 relative">
+        <div class="bg-white dark:bg-slate-900 border border-transparent dark:border-slate-800 rounded-3xl shadow-2xl max-w-sm w-full mx-4 overflow-hidden transform transition-all p-8 relative">
             <div class="text-center mb-6">
-                <div class="w-16 h-16 bg-blue-100 text-blue-600 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-sm rotate-3">
+                <div class="w-16 h-16 bg-blue-100 dark:bg-blue-950 text-blue-600 dark:text-blue-400 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-sm rotate-3">
                     <i data-lucide="lock" class="w-8 h-8 -rotate-3"></i>
                 </div>
-                <h3 class="text-2xl font-extrabold text-slate-900 mb-1">Store Login</h3>
-                <p class="text-sm text-slate-500 font-medium">Sign in to sync across your devices</p>
+                <h3 class="text-2xl font-extrabold text-slate-900 dark:text-white mb-1">Store Login</h3>
+                <p class="text-sm text-slate-500 dark:text-slate-400 font-medium">Sign in to sync across your devices</p>
             </div>
             
             <div class="mb-5">
-                <input type="email" id="authEmail" placeholder="Email address" class="bg-slate-50 border border-slate-200 text-slate-900 text-sm rounded-xl focus:ring-2 focus:ring-blue-500 block w-full p-3 mb-3 outline-none">
-                <input type="password" id="authPassword" placeholder="Password" class="bg-slate-50 border border-slate-200 text-slate-900 text-sm rounded-xl focus:ring-2 focus:ring-blue-500 block w-full p-3 mb-4 outline-none">
+                <input type="email" id="authEmail" placeholder="Email address" class="bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 text-sm rounded-xl focus:ring-2 focus:ring-blue-500 block w-full p-3 mb-3 outline-none">
+                <input type="password" id="authPassword" placeholder="Password" class="bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 text-sm rounded-xl focus:ring-2 focus:ring-blue-500 block w-full p-3 mb-4 outline-none">
                 <div class="flex gap-3">
-                    <button onclick="handleEmailSignIn()" class="flex-1 text-white bg-blue-600 hover:bg-blue-700 font-bold rounded-xl text-sm px-4 py-3 transition-all shadow-sm">Log In</button>
-                    <button onclick="handleEmailSignUp()" class="flex-1 text-blue-600 bg-blue-50 hover:bg-blue-100 font-bold rounded-xl text-sm px-4 py-3 transition-all border border-blue-100">Sign Up</button>
+                    <button data-action="email-signin" class="flex-1 text-white bg-blue-600 hover:bg-blue-700 font-bold rounded-xl text-sm px-4 py-3 transition-all shadow-sm">Log In</button>
+                    <button data-action="email-signup" class="flex-1 text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-950/60 hover:bg-blue-100 dark:hover:bg-blue-900/60 font-bold rounded-xl text-sm px-4 py-3 transition-all border border-blue-100 dark:border-blue-800">Sign Up</button>
                 </div>
             </div>
 
             <div class="relative flex py-2 items-center mb-5">
-                <div class="flex-grow border-t border-slate-200"></div>
+                <div class="flex-grow border-t border-slate-200 dark:border-slate-700"></div>
                 <span class="flex-shrink-0 mx-4 text-slate-400 text-xs font-bold uppercase tracking-wider">OR</span>
-                <div class="flex-grow border-t border-slate-200"></div>
+                <div class="flex-grow border-t border-slate-200 dark:border-slate-700"></div>
             </div>
 
             <div class="flex flex-col gap-3">
-                <button onclick="handleGoogleSignIn()" class="flex items-center justify-center gap-3 text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 hover:shadow-sm font-bold rounded-xl text-sm px-5 py-3 transition-all w-full tracking-wide">
+                <button data-action="google-signin" class="flex items-center justify-center gap-3 text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700/80 hover:shadow-sm font-bold rounded-xl text-sm px-5 py-3 transition-all w-full tracking-wide">
                     <svg class="w-5 h-5" viewBox="0 0 24 24">
                         <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
                         <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
@@ -230,106 +247,101 @@
                     Continue with Google
                 </button>
             </div>
-            <p id="authError" class="text-red-500 text-xs text-center mt-5 font-bold hidden bg-red-50 p-2 rounded-lg"></p>
+            <p id="authError" class="text-red-500 dark:text-red-400 text-xs text-center mt-5 font-bold hidden bg-red-50 dark:bg-red-950/60 p-2 rounded-lg"></p>
         </div>
     </div>
 
-    <!-- Upgrade Account Modal -->
-    <div id="upgradeModal" class="fixed inset-0 bg-slate-900/80 backdrop-blur-md flex items-center justify-center z-[100] transition-opacity hidden">
-        <div class="bg-white rounded-3xl shadow-2xl max-w-sm w-full mx-4 overflow-hidden transform transition-all p-8 relative">
-            <div class="text-center mb-6">
-                <div class="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-sm">
-                    <i data-lucide="save" class="w-8 h-8"></i>
-                </div>
-                <h3 class="text-2xl font-extrabold text-slate-900 mb-1">Save Progress</h3>
-                <p class="text-sm text-slate-500 font-medium">Create a permanent account to secure your data.</p>
-            </div>
-            
-            <div class="mb-5">
-                <input type="email" id="upgradeEmail" placeholder="New Email address" class="bg-slate-50 border border-slate-200 text-slate-900 text-sm rounded-xl focus:ring-2 focus:ring-blue-500 block w-full p-3 mb-3 outline-none">
-                <input type="password" id="upgradePassword" placeholder="New Password" class="bg-slate-50 border border-slate-200 text-slate-900 text-sm rounded-xl focus:ring-2 focus:ring-blue-500 block w-full p-3 mb-4 outline-none">
-                <button onclick="upgradeWithEmail()" class="w-full text-white bg-blue-600 hover:bg-blue-700 font-bold rounded-xl text-sm px-4 py-3 transition-all shadow-sm">Save with Email</button>
-            </div>
-
-            <div class="relative flex py-2 items-center mb-5">
-                <div class="flex-grow border-t border-slate-200"></div>
-                <span class="flex-shrink-0 mx-4 text-slate-400 text-xs font-bold uppercase tracking-wider">OR</span>
-                <div class="flex-grow border-t border-slate-200"></div>
-            </div>
-
-            <button onclick="upgradeWithGoogle()" class="flex items-center justify-center gap-3 text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 hover:shadow-sm font-bold rounded-xl text-sm px-5 py-3 transition-all w-full tracking-wide">
-                <svg class="w-5 h-5" viewBox="0 0 24 24">
-                    <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
-                    <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
-                    <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
-                    <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
-                </svg>
-                Save with Google
-            </button>
-            <button onclick="closeUpgradeModal()" class="w-full mt-4 text-sm font-bold text-slate-500 hover:text-slate-700">Cancel</button>
-            <p id="upgradeError" class="text-red-500 text-xs text-center mt-5 font-bold hidden bg-red-50 p-2 rounded-lg"></p>
-        </div>
-    </div>
-
-    <!-- Initials Input Modal -->
-    <div id="initialsModal" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm hidden flex items-center justify-center z-50 transition-opacity">
-        <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full mx-4 overflow-hidden transform transition-all">
+    <!-- Add Entry Modal (Initials + Backdate) -->
+    <div id="initialsModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm hidden flex items-center justify-center z-50 transition-opacity" data-modal="initialsModal">
+        <div class="bg-white dark:bg-slate-900 border border-transparent dark:border-slate-800 rounded-2xl shadow-2xl max-w-sm w-full mx-4 overflow-hidden transform transition-all">
             <div class="p-6">
-                <h3 class="text-xl font-extrabold text-slate-900 mb-2" id="modalTitle">Add Entry</h3>
-                <p class="text-sm text-slate-500 mb-5 font-medium" id="modalDesc"></p>
-                <input type="text" id="managerInitials" placeholder="Enter your initials..." maxlength="4" class="bg-slate-50 border border-slate-200 text-slate-900 text-sm rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 block w-full p-3 mb-6 uppercase font-bold tracking-wide transition-shadow outline-none">
+                <h3 class="text-xl font-extrabold text-slate-900 dark:text-white mb-1" id="modalTitle">Add Entry</h3>
+                <p class="text-sm text-slate-500 dark:text-slate-400 mb-5 font-medium" id="modalDesc"></p>
+
+                <label for="managerInitials" class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Manager Initials</label>
+                <input type="text" id="managerInitials" placeholder="e.g. BW" maxlength="4" class="bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 text-sm rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 block w-full p-3 mb-4 uppercase font-bold tracking-wide transition-shadow outline-none">
+
+                <label for="entryDateTime" class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Date &amp; Time <span class="normal-case font-medium text-slate-400">(edit to backdate)</span></label>
+                <input type="datetime-local" id="entryDateTime" class="bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 text-sm rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 block w-full p-3 mb-6 font-semibold transition-shadow outline-none">
+
                 <div class="flex gap-3 justify-end">
-                    <button onclick="closeModals()" class="text-slate-600 bg-slate-100 hover:bg-slate-200 font-bold rounded-xl text-sm px-5 py-2.5 transition-colors">Cancel</button>
-                    <button onclick="submitEntry()" class="text-white bg-blue-600 hover:bg-blue-700 hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0 font-bold rounded-xl text-sm px-5 py-2.5 transition-all">Submit</button>
+                    <button data-action="close-modals" class="text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 font-bold rounded-xl text-sm px-5 py-2.5 transition-colors">Cancel</button>
+                    <button data-action="submit-entry" class="text-white bg-blue-600 hover:bg-blue-700 hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0 font-bold rounded-xl text-sm px-5 py-2.5 transition-all">Submit</button>
                 </div>
             </div>
         </div>
     </div>
 
     <!-- Goal Modal -->
-    <div id="goalModal" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm hidden flex items-center justify-center z-50 transition-opacity">
-        <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full mx-4 overflow-hidden transform transition-all">
+    <div id="goalModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm hidden flex items-center justify-center z-50 transition-opacity" data-modal="goalModal">
+        <div class="bg-white dark:bg-slate-900 border border-transparent dark:border-slate-800 rounded-2xl shadow-2xl max-w-lg w-full mx-4 overflow-hidden transform transition-all">
             <div class="p-6">
-                <h3 class="text-xl font-extrabold text-slate-900 mb-2">Update SMART Goal</h3>
-                <p class="text-sm text-slate-500 mb-5 font-medium" id="goalModalDesc"></p>
-                <textarea id="goalText" rows="4" placeholder="Specific, Measurable, Achievable, Relevant, Time-Bound..." class="bg-slate-50 border border-slate-200 text-slate-900 text-sm rounded-xl focus:ring-2 focus:ring-rose-500 focus:border-rose-500 block w-full p-3 mb-6 resize-none transition-shadow outline-none"></textarea>
+                <h3 class="text-xl font-extrabold text-slate-900 dark:text-white mb-1">Update SMART Goal</h3>
+                <p class="text-sm text-slate-500 dark:text-slate-400 mb-5 font-medium" id="goalModalDesc"></p>
+                <textarea id="goalText" rows="4" placeholder="Specific, Measurable, Achievable, Relevant, Time-Bound..." class="bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 text-sm rounded-xl focus:ring-2 focus:ring-rose-500 focus:border-rose-500 block w-full p-3 mb-2 resize-none transition-shadow outline-none"></textarea>
+                <p class="text-[11px] text-slate-400 mb-5">Tip: Press <kbd class="px-1.5 py-0.5 bg-slate-100 dark:bg-slate-800 rounded border border-slate-200 dark:border-slate-700 font-mono">Ctrl+Enter</kbd> to save.</p>
                 <div class="flex gap-3 justify-end">
-                    <button onclick="closeModals()" class="text-slate-600 bg-slate-100 hover:bg-slate-200 font-bold rounded-xl text-sm px-5 py-2.5 transition-colors">Cancel</button>
-                    <button onclick="submitGoal()" class="text-white bg-rose-600 hover:bg-rose-700 hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0 font-bold rounded-xl text-sm px-5 py-2.5 transition-all">Save Goal</button>
+                    <button data-action="close-modals" class="text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 font-bold rounded-xl text-sm px-5 py-2.5 transition-colors">Cancel</button>
+                    <button data-action="submit-goal" class="text-white bg-rose-600 hover:bg-rose-700 hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0 font-bold rounded-xl text-sm px-5 py-2.5 transition-all">Save Goal</button>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- Assign Manager Modal -->
-    <div id="assignManagerModal" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm hidden flex items-center justify-center z-50 transition-opacity">
-        <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full mx-4 overflow-hidden transform transition-all">
+    <!-- Staff Settings Modal (Manager + LOA + Custom Targets) -->
+    <div id="staffSettingsModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm hidden flex items-center justify-center z-50 transition-opacity" data-modal="staffSettingsModal">
+        <div class="bg-white dark:bg-slate-900 border border-transparent dark:border-slate-800 rounded-2xl shadow-2xl max-w-sm w-full mx-4 overflow-hidden transform transition-all">
             <div class="p-6">
-                <h3 class="text-xl font-extrabold text-slate-900 mb-2">Assign Manager</h3>
-                <p class="text-sm text-slate-500 mb-5 font-medium" id="assignModalDesc"></p>
-                <select id="managerSelect" class="bg-slate-50 border border-slate-200 text-slate-900 text-sm rounded-xl focus:ring-2 focus:ring-blue-500 block w-full p-3 mb-6 outline-none font-bold">
-                    <!-- Populated by JS -->
-                </select>
+                <h3 class="text-xl font-extrabold text-slate-900 dark:text-white mb-1">Staff Settings</h3>
+                <p class="text-sm text-slate-500 dark:text-slate-400 mb-5 font-medium" id="staffSettingsDesc"></p>
+
+                <label for="managerSelect" class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Assigned Manager</label>
+                <select id="managerSelect" class="bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 text-sm rounded-xl focus:ring-2 focus:ring-blue-500 block w-full p-3 mb-5 outline-none font-bold"></select>
+
+                <!-- LOA Toggle -->
+                <div class="flex items-center justify-between p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 mb-5">
+                    <div>
+                        <div class="text-sm font-bold text-slate-800 dark:text-slate-100">On Leave (LOA)</div>
+                        <div class="text-xs text-slate-500 dark:text-slate-400">Excludes from team goal totals</div>
+                    </div>
+                    <label class="relative inline-flex items-center cursor-pointer">
+                        <input type="checkbox" id="staffLoaToggle" class="sr-only peer">
+                        <div class="w-11 h-6 bg-slate-300 dark:bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-amber-500"></div>
+                    </label>
+                </div>
+
+                <!-- Custom Targets -->
+                <div id="customTargetsWrap" class="grid grid-cols-2 gap-3 mb-6">
+                    <div>
+                        <label for="customObsGoal" class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Obs Target</label>
+                        <input type="number" id="customObsGoal" min="0" max="20" placeholder="Default (4)" class="bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 text-sm rounded-xl focus:ring-2 focus:ring-blue-500 block w-full p-2.5 outline-none font-bold">
+                    </div>
+                    <div>
+                        <label for="customCoachGoal" class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Coach Target</label>
+                        <input type="number" id="customCoachGoal" min="0" max="20" placeholder="Default (2)" class="bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 text-sm rounded-xl focus:ring-2 focus:ring-blue-500 block w-full p-2.5 outline-none font-bold">
+                    </div>
+                </div>
+
                 <div class="flex gap-3 justify-end">
-                    <button onclick="closeModals()" class="text-slate-600 bg-slate-100 hover:bg-slate-200 font-bold rounded-xl text-sm px-5 py-2.5 transition-colors">Cancel</button>
-                    <button onclick="saveManagerAssignment()" class="text-white bg-blue-600 hover:bg-blue-700 hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0 font-bold rounded-xl text-sm px-5 py-2.5 transition-all">Save</button>
+                    <button data-action="close-modals" class="text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 font-bold rounded-xl text-sm px-5 py-2.5 transition-colors">Cancel</button>
+                    <button data-action="save-staff-settings" class="text-white bg-blue-600 hover:bg-blue-700 hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0 font-bold rounded-xl text-sm px-5 py-2.5 transition-all">Save</button>
                 </div>
             </div>
         </div>
     </div>
 
     <!-- Delete Confirmation Modal -->
-    <div id="deleteModal" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm hidden flex items-center justify-center z-50 transition-opacity">
-        <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full mx-4 overflow-hidden transform transition-all">
+    <div id="deleteModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm hidden flex items-center justify-center z-50 transition-opacity" data-modal="deleteModal">
+        <div class="bg-white dark:bg-slate-900 border border-transparent dark:border-slate-800 rounded-2xl shadow-2xl max-w-sm w-full mx-4 overflow-hidden transform transition-all">
             <div class="p-6">
-                <div class="w-14 h-14 rounded-full bg-red-100 text-red-600 flex items-center justify-center mb-5 shadow-sm">
+                <div class="w-14 h-14 rounded-full bg-red-100 dark:bg-red-950 text-red-600 dark:text-red-400 flex items-center justify-center mb-5 shadow-sm">
                     <i data-lucide="alert-triangle" class="w-7 h-7"></i>
                 </div>
-                <h3 class="text-xl font-extrabold text-slate-900 mb-2" id="modalTitleDelete">Delete Entry?</h3>
-                <p class="text-sm text-slate-500 mb-6 font-medium" id="modalDescDelete">Are you sure you want to delete this entry? This action cannot be undone.</p>
+                <h3 class="text-xl font-extrabold text-slate-900 dark:text-white mb-2" id="modalTitleDelete">Delete Entry?</h3>
+                <p class="text-sm text-slate-500 dark:text-slate-400 mb-6 font-medium" id="modalDescDelete">Are you sure you want to delete this entry? This action cannot be undone.</p>
                 <div class="flex gap-3 justify-end">
-                    <button onclick="closeModals()" class="text-slate-600 bg-slate-100 hover:bg-slate-200 font-bold rounded-xl text-sm px-5 py-2.5 transition-colors">Cancel</button>
-                    <button onclick="confirmDelete()" class="text-white bg-red-600 hover:bg-red-700 hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0 font-bold rounded-xl text-sm px-5 py-2.5 transition-all">Delete</button>
+                    <button data-action="close-modals" class="text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 font-bold rounded-xl text-sm px-5 py-2.5 transition-colors">Cancel</button>
+                    <button data-action="confirm-delete" class="text-white bg-red-600 hover:bg-red-700 hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0 font-bold rounded-xl text-sm px-5 py-2.5 transition-all">Delete</button>
                 </div>
             </div>
         </div>
@@ -340,8 +352,8 @@
 
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut, linkWithPopup, createUserWithEmailAndPassword, signInWithEmailAndPassword, updateEmail, updatePassword } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, doc, setDoc, onSnapshot, getDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut, createUserWithEmailAndPassword, signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, updateDoc, onSnapshot, arrayUnion, arrayRemove, deleteField, FieldPath } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
         // Firebase Setup
         const firebaseConfig = {
@@ -353,42 +365,88 @@
             appId: "1:437206352093:web:657e375d85bbfb13ea1b34",
             measurementId: "G-V1V3TQ90K4"
         };
-        
+
         const app = initializeApp(firebaseConfig);
         const auth = getAuth(app);
         const db = getFirestore(app);
         let currentUser = null;
         let unsubscribeSnapshot = null;
 
+        // --- Storage Keys ---
+        const LS_KEYS = {
+            storeId: 'obsotrak_store_id',
+            initials: 'obsotrak_initials',
+            sections: 'obsotrak_sections',
+            theme: 'obsotrak_theme'
+        };
+
+        // --- Escaping Helpers (XSS & Apostrophe Safe) ---
+        function escapeHtml(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        // --- Theme Handling (System / Light / Dark) ---
+        const THEME_MODES = ['system', 'light', 'dark'];
+        let themeMode = localStorage.getItem(LS_KEYS.theme) || 'system';
+        const systemDarkQuery = window.matchMedia('(prefers-color-scheme: dark)');
+
+        function applyTheme() {
+            const isDark = themeMode === 'dark' || (themeMode === 'system' && systemDarkQuery.matches);
+            document.documentElement.classList.toggle('dark', isDark);
+
+            const btn = document.getElementById('themeToggleBtn');
+            if (btn) {
+                const icon = themeMode === 'system' ? 'monitor' : (themeMode === 'dark' ? 'moon' : 'sun');
+                const label = themeMode.charAt(0).toUpperCase() + themeMode.slice(1);
+                btn.title = `Theme: ${label} (Click to switch)`;
+                btn.innerHTML = `<i data-lucide="${icon}" class="w-5 h-5"></i>`;
+                lucide.createIcons();
+            }
+        }
+
+        function cycleTheme() {
+            const nextIdx = (THEME_MODES.indexOf(themeMode) + 1) % THEME_MODES.length;
+            themeMode = THEME_MODES[nextIdx];
+            localStorage.setItem(LS_KEYS.theme, themeMode);
+            applyTheme();
+            showToast(`Theme set to ${themeMode.charAt(0).toUpperCase() + themeMode.slice(1)}`, 'info');
+        }
+
+        systemDarkQuery.addEventListener('change', () => {
+            if (themeMode === 'system') applyTheme();
+        });
+
         // --- Toast Notifications ---
-        window.showToast = (message, type = 'info') => {
+        function showToast(message, type = 'info') {
             const container = document.getElementById('toastContainer');
             const toast = document.createElement('div');
-            
-            let bgClass = type === 'error' ? 'bg-red-600' : (type === 'success' ? 'bg-emerald-600' : 'bg-slate-800');
-            let icon = type === 'error' ? 'alert-circle' : (type === 'success' ? 'check-circle' : 'info');
+            const bgClass = type === 'error' ? 'bg-red-600' : (type === 'success' ? 'bg-emerald-600' : 'bg-slate-800 dark:bg-slate-700');
+            const icon = type === 'error' ? 'alert-circle' : (type === 'success' ? 'check-circle' : 'info');
 
             toast.className = `flex items-center gap-3 px-4 py-3 rounded-xl shadow-lg text-white text-sm font-bold transform transition-all duration-300 translate-x-full opacity-0 pointer-events-auto ${bgClass}`;
             toast.innerHTML = `
                 <i data-lucide="${icon}" class="w-5 h-5 shrink-0"></i>
-                <span>${message}</span>
-                <button onclick="this.parentElement.remove()" class="ml-2 opacity-70 hover:opacity-100 focus:outline-none shrink-0">
+                <span>${escapeHtml(message)}</span>
+                <button data-action="dismiss-toast" class="ml-2 opacity-70 hover:opacity-100 focus:outline-none shrink-0">
                     <i data-lucide="x" class="w-4 h-4"></i>
                 </button>
             `;
-            
+
             container.appendChild(toast);
             lucide.createIcons();
 
-            requestAnimationFrame(() => {
-                toast.classList.remove('translate-x-full', 'opacity-0');
-            });
+            requestAnimationFrame(() => toast.classList.remove('translate-x-full', 'opacity-0'));
 
             setTimeout(() => {
                 toast.classList.add('opacity-0', 'translate-x-full');
                 setTimeout(() => toast.remove(), 300);
-            }, 4000);
-        };
+            }, 3500);
+        }
 
         // --- Multi-Store Config ---
         const STORES = [
@@ -402,40 +460,99 @@
         let currentStoreId = null;
         let currentStoreName = '';
 
-        // --- State Management ---
+        // --- State & Constants ---
         const GOALS = { obs: 4, coach: 2 };
         const MONTH_NAMES = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-        
+
         const MANAGER_COLORS = [
-            { bg: 'bg-blue-100', text: 'text-blue-700', border: 'border-blue-200/50' },
-            { bg: 'bg-fuchsia-100', text: 'text-fuchsia-700', border: 'border-fuchsia-200/50' },
-            { bg: 'bg-emerald-100', text: 'text-emerald-700', border: 'border-emerald-200/50' },
-            { bg: 'bg-amber-100', text: 'text-amber-700', border: 'border-amber-200/50' },
-            { bg: 'bg-purple-100', text: 'text-purple-700', border: 'border-purple-200/50' },
-            { bg: 'bg-rose-100', text: 'text-rose-700', border: 'border-rose-200/50' },
-            { bg: 'bg-cyan-100', text: 'text-cyan-700', border: 'border-cyan-200/50' }
+            { bg: 'bg-blue-100 dark:bg-blue-950/60', text: 'text-blue-700 dark:text-blue-300', border: 'border-blue-200/60 dark:border-blue-800/60', rowBg: 'bg-blue-50/50 dark:bg-blue-950/30' },
+            { bg: 'bg-fuchsia-100 dark:bg-fuchsia-950/60', text: 'text-fuchsia-700 dark:text-fuchsia-300', border: 'border-fuchsia-200/60 dark:border-fuchsia-800/60', rowBg: 'bg-fuchsia-50/50 dark:bg-fuchsia-950/30' },
+            { bg: 'bg-emerald-100 dark:bg-emerald-950/60', text: 'text-emerald-700 dark:text-emerald-300', border: 'border-emerald-200/60 dark:border-emerald-800/60', rowBg: 'bg-emerald-50/50 dark:bg-emerald-950/30' },
+            { bg: 'bg-amber-100 dark:bg-amber-950/60', text: 'text-amber-700 dark:text-amber-300', border: 'border-amber-200/60 dark:border-amber-800/60', rowBg: 'bg-amber-50/50 dark:bg-amber-950/30' },
+            { bg: 'bg-purple-100 dark:bg-purple-950/60', text: 'text-purple-700 dark:text-purple-300', border: 'border-purple-200/60 dark:border-purple-800/60', rowBg: 'bg-purple-50/50 dark:bg-purple-950/30' },
+            { bg: 'bg-rose-100 dark:bg-rose-950/60', text: 'text-rose-700 dark:text-rose-300', border: 'border-rose-200/60 dark:border-rose-800/60', rowBg: 'bg-rose-50/50 dark:bg-rose-950/30' },
+            { bg: 'bg-cyan-100 dark:bg-cyan-950/60', text: 'text-cyan-700 dark:text-cyan-300', border: 'border-cyan-200/60 dark:border-cyan-800/60', rowBg: 'bg-cyan-50/50 dark:bg-cyan-950/30' }
         ];
 
         function getManagerColor(managerName) {
-            if (!managerName || managerName === 'ZZZ_Unassigned') return { bg: 'bg-slate-100', text: 'text-slate-600', border: 'border-slate-200' };
+            const fallback = { bg: 'bg-slate-100 dark:bg-slate-800', text: 'text-slate-600 dark:text-slate-300', border: 'border-slate-200 dark:border-slate-700', rowBg: 'bg-slate-50/80 dark:bg-slate-800/50' };
+            if (!managerName) return fallback;
             const index = state.managers.indexOf(managerName);
-            if (index === -1) return { bg: 'bg-slate-100', text: 'text-slate-600', border: 'border-slate-200' };
-            return MANAGER_COLORS[index % MANAGER_COLORS.length];
+            return index === -1 ? fallback : MANAGER_COLORS[index % MANAGER_COLORS.length];
         }
 
         let state = {
-            staff: ["Alice Smith", "Bob Jones", "Charlie Davis"],
-            records: {}, 
+            staff: [],
+            records: {},
             smartGoals: {},
             managers: [],
             staffAssignments: {},
+            staffSettings: {}, // { [staffName]: { loa: boolean, obsGoal: number|null, coachGoal: number|null } }
             currentFiscalMonth: "",
             viewMonth: ""
         };
 
+        let filters = {
+            manager: 'ALL', // 'ALL' | 'UNASSIGNED' | managerName
+            incompleteOnly: false
+        };
+
         let pendingAction = null;
 
-        // --- Logic & Time Calculations ---
+        // --- Section Collapse Persistence ---
+        const DEFAULT_SECTIONS = { staffSection: false, goalSection: false, obsSection: true, coachSection: true };
+        function getSavedSections() {
+            try {
+                return { ...DEFAULT_SECTIONS, ...JSON.parse(localStorage.getItem(LS_KEYS.sections) || '{}') };
+            } catch {
+                return { ...DEFAULT_SECTIONS };
+            }
+        }
+
+        function applySavedSections() {
+            const saved = getSavedSections();
+            Object.entries(saved).forEach(([id, isOpen]) => {
+                const el = document.getElementById(id);
+                const icon = document.getElementById(`${id}-icon`);
+                if (!el) return;
+                el.classList.toggle('hidden', !isOpen);
+                if (icon) icon.classList.toggle('-rotate-90', !isOpen);
+            });
+        }
+
+        function toggleSection(sectionId) {
+            const content = document.getElementById(sectionId);
+            const icon = document.getElementById(`${sectionId}-icon`);
+            if (!content) return;
+            const willOpen = content.classList.contains('hidden');
+            content.classList.toggle('hidden', !willOpen);
+            if (icon) icon.classList.toggle('-rotate-90', !willOpen);
+
+            const saved = getSavedSections();
+            saved[sectionId] = willOpen;
+            localStorage.setItem(LS_KEYS.sections, JSON.stringify(saved));
+        }
+
+        // --- Staff Config Helpers (LOA & Custom Targets) ---
+        function getStaffConfig(staffName) {
+            const s = state.staffSettings[staffName] || {};
+            const hasCustomObs = typeof s.obsGoal === 'number' && !Number.isNaN(s.obsGoal);
+            const hasCustomCoach = typeof s.coachGoal === 'number' && !Number.isNaN(s.coachGoal);
+            return {
+                loa: Boolean(s.loa),
+                obsGoal: hasCustomObs ? s.obsGoal : GOALS.obs,
+                coachGoal: hasCustomCoach ? s.coachGoal : GOALS.coach,
+                hasCustomObs,
+                hasCustomCoach
+            };
+        }
+
+        function getStaffTarget(staffName, type) {
+            const cfg = getStaffConfig(staffName);
+            return type === 'obs' ? cfg.obsGoal : cfg.coachGoal;
+        }
+
+        // --- Time & Progress Calculations ---
         function getFiscalMonth(date) {
             let month = date.getMonth();
             let year = date.getFullYear();
@@ -450,9 +567,8 @@
         }
 
         function getFiscalMonthDetails(monthStr) {
-            const parts = monthStr.split(' ');
-            const monthName = parts[0];
-            const year = parseInt(parts[1]);
+            const [monthName, yearStr] = monthStr.split(' ');
+            const year = parseInt(yearStr, 10);
             const monthIdx = MONTH_NAMES.indexOf(monthName);
 
             let startYear = year;
@@ -461,81 +577,174 @@
                 startMonth = 11;
                 startYear -= 1;
             }
-            
-            const startDate = new Date(startYear, startMonth, 22);
-            const endDate = new Date(year, monthIdx, 21, 23, 59, 59, 999);
-            
-            return { startDate, endDate };
+            return {
+                startDate: new Date(startYear, startMonth, 22),
+                endDate: new Date(year, monthIdx, 21, 23, 59, 59, 999)
+            };
         }
 
         function calculateMonthProgress(monthStr) {
             const { startDate, endDate } = getFiscalMonthDetails(monthStr);
             const now = new Date();
-
             if (now > endDate) return 100;
             if (now < startDate) return 0;
-
-            const totalDuration = endDate - startDate;
-            const elapsed = now - startDate;
-            return Math.min(100, Math.max(0, (elapsed / totalDuration) * 100));
+            return Math.min(100, Math.max(0, ((now - startDate) / (endDate - startDate)) * 100));
         }
 
-        function calculateTeamProgress(type) {
-            if (!state.staff.length) return { current: 0, goal: 0, pct: 0 };
-            const goalPerPerson = type === 'obs' ? GOALS.obs : GOALS.coach;
-            const teamGoal = state.staff.length * goalPerPerson;
-            
+        function calculateTeamProgress(type, staffList = state.staff) {
+            const monthData = state.records[state.viewMonth]?.[type] || {};
+            let teamGoal = 0;
             let currentTotal = 0;
-            const monthData = state.records[state.viewMonth]?.[type];
-            if (monthData) {
-                state.staff.forEach(staffName => {
-                    const count = monthData[staffName] ? monthData[staffName].length : 0;
-                    currentTotal += Math.min(count, goalPerPerson); 
-                });
-            }
-            
-            const pct = (currentTotal / teamGoal) * 100;
+
+            staffList.forEach(staffName => {
+                const cfg = getStaffConfig(staffName);
+                if (cfg.loa) return; // Exclude LOA from totals
+                const target = type === 'obs' ? cfg.obsGoal : cfg.coachGoal;
+                teamGoal += target;
+                const count = monthData[staffName] ? monthData[staffName].length : 0;
+                currentTotal += Math.min(count, target);
+            });
+
+            const pct = teamGoal === 0 ? 100 : (currentTotal / teamGoal) * 100;
             return { current: currentTotal, goal: teamGoal, pct };
         }
 
         function getProgressColorClass(progressPct, timePct) {
-            if (progressPct >= 100) return 'bg-emerald-400'; 
-            if (timePct === 0) return 'bg-emerald-400'; 
-            
+            if (progressPct >= 100 || timePct === 0) return 'bg-emerald-400';
             const diff = timePct - progressPct;
-            if (diff <= 15) {
-                return 'bg-emerald-400';
-            } else if (diff <= 35) {
-                return 'bg-amber-400';
-            } else {
-                return 'bg-red-500';
+            if (diff <= 15) return 'bg-emerald-400';
+            if (diff <= 35) return 'bg-amber-400';
+            return 'bg-red-500';
+        }
+
+        function toDateTimeLocalValue(date) {
+            const pad = n => String(n).padStart(2, '0');
+            return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+        }
+
+        // --- Firestore Atomic Write Helper ---
+        async function safeUpdateDoc(...fieldValuePairs) {
+            if (!currentUser || !currentStoreId) return false;
+            const docRef = doc(db, 'store', currentStoreId);
+            try {
+                await updateDoc(docRef, ...fieldValuePairs);
+                return true;
+            } catch (error) {
+                if (error.code === 'not-found') {
+                    await setDoc(docRef, {
+                        staff: state.staff,
+                        records: state.records,
+                        smartGoals: state.smartGoals,
+                        managers: state.managers,
+                        staffAssignments: state.staffAssignments,
+                        staffSettings: state.staffSettings
+                    }, { merge: true });
+                    return true;
+                }
+                console.error("Firestore update error:", error);
+                showToast("Failed to save changes! Check Firestore rules.", "error");
+                return false;
             }
         }
 
-        async function init() {
+        // --- Initialization ---
+        function init() {
             const now = new Date();
             state.currentFiscalMonth = getFiscalMonth(now);
             state.viewMonth = state.currentFiscalMonth;
-            
+
+            applyTheme();
+            applySavedSections();
+
             document.getElementById('storeGrid').innerHTML = STORES.map(store => `
-                <button onclick="selectStore('${store.id}', '${store.name}')" class="flex flex-col items-center justify-center p-6 bg-slate-50 border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50 hover:-translate-y-1 rounded-2xl transition-all duration-200 group hover:shadow-md">
-                    <i data-lucide="store" class="w-8 h-8 text-slate-400 group-hover:text-indigo-600 mb-3 transition-colors"></i>
-                    <span class="font-bold text-slate-700 group-hover:text-indigo-900">${store.name}</span>
+                <button data-action="select-store" data-store-id="${escapeHtml(store.id)}" data-store-name="${escapeHtml(store.name)}" class="flex flex-col items-center justify-center p-6 bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 hover:border-indigo-400 dark:hover:border-indigo-500 hover:bg-indigo-50 dark:hover:bg-indigo-950/50 hover:-translate-y-1 rounded-2xl transition-all duration-200 group hover:shadow-md">
+                    <i data-lucide="store" class="w-8 h-8 text-slate-400 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 mb-3 transition-colors"></i>
+                    <span class="font-bold text-slate-700 dark:text-slate-200 group-hover:text-indigo-900 dark:group-hover:text-indigo-200">${escapeHtml(store.name)}</span>
                 </button>
             `).join('');
             lucide.createIcons();
 
+            // Input & Global Keyboard Listeners
             document.getElementById('monthSelect').addEventListener('change', (e) => {
                 state.viewMonth = e.target.value;
                 render();
             });
 
-            document.getElementById('newStaffName').addEventListener('keypress', (e) => {
+            document.getElementById('newStaffName').addEventListener('keydown', (e) => {
                 if (e.key === 'Enter') addStaff();
             });
-            
-            document.getElementById('newManagerName').addEventListener('keypress', (e) => {
+            document.getElementById('newManagerName').addEventListener('keydown', (e) => {
                 if (e.key === 'Enter') addManager();
+            });
+            document.getElementById('authPassword').addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') handleEmailSignIn();
+            });
+            document.getElementById('managerInitials').addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') submitEntry();
+            });
+            document.getElementById('entryDateTime').addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') submitEntry();
+            });
+            document.getElementById('goalText').addEventListener('keydown', (e) => {
+                if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') submitGoal();
+            });
+
+            document.getElementById('staffLoaToggle').addEventListener('change', (e) => {
+                document.getElementById('customTargetsWrap').classList.toggle('opacity-40', e.target.checked);
+            });
+
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') closeModals();
+            });
+
+            // Delegated Click Handler (safe for apostrophes & dynamic UI)
+            document.addEventListener('click', (e) => {
+                // Backdrop click to dismiss modals
+                const modalBackdrop = e.target.closest('[data-modal]');
+                if (modalBackdrop && e.target === modalBackdrop) {
+                    if (modalBackdrop.dataset.modal === 'storeModal' && !currentStoreId) return;
+                    closeModals();
+                    return;
+                }
+
+                const el = e.target.closest('[data-action]');
+                if (!el) return;
+
+                const action = el.dataset.action;
+                switch (action) {
+                    case 'dismiss-toast': el.closest('div')?.remove(); break;
+                    case 'cycle-theme': cycleTheme(); break;
+                    case 'open-store-select': openStoreSelect(); break;
+                    case 'select-store': selectStore(el.dataset.storeId, el.dataset.storeName); break;
+                    case 'sign-out': signOutUser(); break;
+                    case 'email-signin': handleEmailSignIn(); break;
+                    case 'email-signup': handleEmailSignUp(); break;
+                    case 'google-signin': handleGoogleSignIn(); break;
+                    case 'toggle-section': toggleSection(el.dataset.section); break;
+                    case 'add-staff': addStaff(); break;
+                    case 'add-manager': addManager(); break;
+                    case 'delete-staff': e.stopPropagation(); confirmStaffDelete(el.dataset.staff); break;
+                    case 'delete-manager': e.stopPropagation(); confirmManagerDelete(el.dataset.manager); break;
+                    case 'open-staff-settings': openStaffSettingsModal(el.dataset.staff); break;
+                    case 'save-staff-settings': saveStaffSettings(); break;
+                    case 'open-goal': openGoalModal(el.dataset.staff); break;
+                    case 'submit-goal': submitGoal(); break;
+                    case 'open-add': openAddModal(el.dataset.type, el.dataset.staff); break;
+                    case 'submit-entry': submitEntry(); break;
+                    case 'open-delete-entry': openDeleteModal(el.dataset.type, el.dataset.staff, el.dataset.id); break;
+                    case 'confirm-delete': confirmDelete(); break;
+                    case 'close-modals': closeModals(); break;
+                    case 'filter-manager':
+                        filters.manager = el.dataset.filter;
+                        render();
+                        break;
+                    case 'toggle-incomplete':
+                        filters.incompleteOnly = !filters.incompleteOnly;
+                        render();
+                        break;
+                    case 'copy-summary': copySummary(); break;
+                    case 'export-csv': exportCSV(); break;
+                }
             });
 
             onAuthStateChanged(auth, (user) => {
@@ -543,24 +752,22 @@
                     currentUser = user;
                     document.getElementById('authModal').classList.add('hidden');
                     document.body.classList.remove('modal-open');
-                    
-                    if (user.isAnonymous) {
-                        document.getElementById('upgradeBtn').classList.remove('hidden');
-                        document.getElementById('upgradeBtn').classList.add('flex');
-                    } else {
-                        document.getElementById('upgradeBtn').classList.add('hidden');
-                        document.getElementById('upgradeBtn').classList.remove('flex');
-                    }
 
                     if (!currentStoreId) {
-                        document.getElementById('storeModal').classList.remove('hidden');
-                        document.body.classList.add('modal-open');
-                        document.getElementById('mainAppContent').classList.add('hidden');
+                        const savedId = localStorage.getItem(LS_KEYS.storeId);
+                        const savedStore = STORES.find(s => s.id === savedId);
+                        if (savedStore) {
+                            selectStore(savedStore.id, savedStore.name);
+                        } else {
+                            document.getElementById('storeModal').classList.remove('hidden');
+                            document.body.classList.add('modal-open');
+                            document.getElementById('mainAppContent').classList.add('hidden');
+                        }
                     }
                 } else {
                     currentUser = null;
                     currentStoreId = null;
-                    if(unsubscribeSnapshot) {
+                    if (unsubscribeSnapshot) {
                         unsubscribeSnapshot();
                         unsubscribeSnapshot = null;
                     }
@@ -573,11 +780,11 @@
         }
 
         // --- Auth Functions ---
-        window.handleEmailSignIn = async () => {
+        async function handleEmailSignIn() {
             const email = document.getElementById('authEmail').value;
             const password = document.getElementById('authPassword').value;
             const errEl = document.getElementById('authError');
-            if(!email || !password) {
+            if (!email || !password) {
                 errEl.innerText = "Please enter an email and password.";
                 errEl.classList.remove('hidden');
                 return;
@@ -589,13 +796,13 @@
                 errEl.innerText = error.message.replace("Firebase: ", "");
                 errEl.classList.remove('hidden');
             }
-        };
+        }
 
-        window.handleEmailSignUp = async () => {
+        async function handleEmailSignUp() {
             const email = document.getElementById('authEmail').value;
             const password = document.getElementById('authPassword').value;
             const errEl = document.getElementById('authError');
-            if(!email || !password) {
+            if (!email || !password) {
                 errEl.innerText = "Please enter an email and password to sign up.";
                 errEl.classList.remove('hidden');
                 return;
@@ -607,9 +814,9 @@
                 errEl.innerText = error.message.replace("Firebase: ", "");
                 errEl.classList.remove('hidden');
             }
-        };
+        }
 
-        window.handleGoogleSignIn = async () => {
+        async function handleGoogleSignIn() {
             const provider = new GoogleAuthProvider();
             const errEl = document.getElementById('authError');
             try {
@@ -619,99 +826,45 @@
                 errEl.innerText = error.message.replace("Firebase: ", "");
                 errEl.classList.remove('hidden');
             }
-        };
+        }
 
-        // --- Guest Upgrade Flow ---
-        window.openUpgradeModal = () => {
-            document.getElementById('upgradeModal').classList.remove('hidden');
-            document.body.classList.add('modal-open');
-        };
-
-        window.closeUpgradeModal = () => {
-            document.getElementById('upgradeModal').classList.add('hidden');
-            document.body.classList.remove('modal-open');
-        };
-
-        window.upgradeWithEmail = async () => {
-            if (!auth.currentUser) return;
-            const email = document.getElementById('upgradeEmail').value;
-            const password = document.getElementById('upgradePassword').value;
-            const errEl = document.getElementById('upgradeError');
-            
-            if(!email || !password) {
-                errEl.innerText = "Please enter an email and password to save progress.";
-                errEl.classList.remove('hidden');
-                return;
-            }
-
-            try {
-                await updateEmail(auth.currentUser, email);
-                await updatePassword(auth.currentUser, password);
-                
-                closeUpgradeModal();
-                document.getElementById('upgradeBtn').classList.add('hidden');
-                document.getElementById('upgradeBtn').classList.remove('flex');
-                showToast("Account successfully upgraded! Progress is now saved securely.", "success");
-            } catch (error) {
-                errEl.innerText = error.message.replace("Firebase: ", "");
-                errEl.classList.remove('hidden');
-            }
-        };
-
-        window.upgradeWithGoogle = async () => {
-            if (!auth.currentUser) return;
-            const provider = new GoogleAuthProvider();
-            const errEl = document.getElementById('upgradeError');
-            try {
-                await linkWithPopup(auth.currentUser, provider);
-                closeUpgradeModal();
-                document.getElementById('upgradeBtn').classList.add('hidden');
-                document.getElementById('upgradeBtn').classList.remove('flex');
-                showToast("Account successfully upgraded! Progress is now saved to your Google account.", "success");
-            } catch (error) {
-                errEl.innerText = error.message.replace("Firebase: ", "");
-                errEl.classList.remove('hidden');
-            }
-        };
-
-        window.signOutUser = () => {
-            signOut(auth).then(() => {
-                window.location.reload();
-            });
-        };
+        function signOutUser() {
+            signOut(auth).then(() => window.location.reload());
+        }
 
         // --- Multi-Store Flow ---
-        window.openStoreSelect = () => {
+        function openStoreSelect() {
             document.getElementById('storeModal').classList.remove('hidden');
             document.body.classList.add('modal-open');
-        };
+        }
 
-        window.selectStore = (storeId, storeName) => {
+        function selectStore(storeId, storeName) {
             currentStoreId = storeId;
             currentStoreName = storeName;
-            
+            localStorage.setItem(LS_KEYS.storeId, storeId);
+
             document.getElementById('appHeaderTitle').innerText = `ObsoTrak™ - ${storeName}`;
             document.getElementById('storeModal').classList.add('hidden');
             document.body.classList.remove('modal-open');
             document.getElementById('mainAppContent').classList.remove('hidden');
 
+            filters.manager = 'ALL';
             state.staff = [];
             state.records = {};
             state.smartGoals = {};
-            
+            state.managers = [];
+            state.staffAssignments = {};
+            state.staffSettings = {};
+
             setupRealtimeListener();
-        };
+        }
 
         function setupRealtimeListener() {
             if (!currentUser || !currentStoreId) return;
-            
-            if (unsubscribeSnapshot) {
-                unsubscribeSnapshot();
-            }
-            
-            const docRef = doc(db, 'store', currentStoreId); 
-            
-            unsubscribeSnapshot = onSnapshot(docRef, (docSnap) => {
+            if (unsubscribeSnapshot) unsubscribeSnapshot();
+
+            const docRef = doc(db, 'store', currentStoreId);
+            unsubscribeSnapshot = onSnapshot(docRef, async (docSnap) => {
                 if (docSnap.exists()) {
                     const data = docSnap.data();
                     state.staff = data.staff || [];
@@ -719,90 +872,57 @@
                     state.smartGoals = data.smartGoals || {};
                     state.managers = data.managers || [];
                     state.staffAssignments = data.staffAssignments || {};
+                    state.staffSettings = data.staffSettings || {};
                     ensureMonthStructure(state.viewMonth);
                     render();
                 } else {
                     ensureMonthStructure(state.viewMonth);
-                    saveState();
+                    await setDoc(docRef, {
+                        staff: state.staff,
+                        records: state.records,
+                        smartGoals: state.smartGoals,
+                        managers: state.managers,
+                        staffAssignments: state.staffAssignments,
+                        staffSettings: state.staffSettings
+                    }, { merge: true });
                     render();
                 }
             }, (error) => {
                 console.error("Error listening to data:", error);
-                showToast("Database access denied! Please check your Firestore Security Rules.", "error");
+                showToast("Database access denied! Check Firestore Security Rules.", "error");
             });
-        }
-
-        async function saveState() {
-            if (!currentUser || !currentStoreId) return;
-            
-            const docRef = doc(db, 'store', currentStoreId); 
-            try {
-                await setDoc(docRef, {
-                    staff: state.staff,
-                    records: state.records,
-                    smartGoals: state.smartGoals,
-                    managers: state.managers,
-                    staffAssignments: state.staffAssignments
-                }, { merge: true });
-            } catch (error) {
-                console.error("Error saving data:", error);
-                showToast("Failed to save changes! Check your Firestore Security Rules.", "error");
-            }
         }
 
         function ensureMonthStructure(monthStr) {
             if (!state.records[monthStr]) {
                 state.records[monthStr] = { obs: {}, coach: {} };
-                state.staff.forEach(s => {
-                    state.records[monthStr].obs[s] = [];
-                    state.records[monthStr].coach[s] = [];
-                });
-            } else {
-                state.staff.forEach(s => {
-                    if (!state.records[monthStr].obs[s]) state.records[monthStr].obs[s] = [];
-                    if (!state.records[monthStr].coach[s]) state.records[monthStr].coach[s] = [];
-                });
             }
+            if (!state.records[monthStr].obs) state.records[monthStr].obs = {};
+            if (!state.records[monthStr].coach) state.records[monthStr].coach = {};
+            state.staff.forEach(s => {
+                if (!state.records[monthStr].obs[s]) state.records[monthStr].obs[s] = [];
+                if (!state.records[monthStr].coach[s]) state.records[monthStr].coach[s] = [];
+            });
         }
 
-        // --- UI Interactions ---
-        function toggleSection(sectionId) {
-            const content = document.getElementById(sectionId);
-            const icon = document.getElementById(sectionId + '-icon');
-            if (content.classList.contains('hidden')) {
-                content.classList.remove('hidden');
-                icon.classList.remove('-rotate-90');
-            } else {
-                content.classList.add('hidden');
-                icon.classList.add('-rotate-90');
-            }
-        }
-        window.toggleSection = toggleSection;
-
+        // --- Staff & Manager Actions (Atomic) ---
         async function addStaff() {
             const input = document.getElementById('newStaffName');
             const name = input.value.trim();
-            if (name && !state.staff.includes(name)) {
-                state.staff.push(name);
-                ensureMonthStructure(state.viewMonth);
-                input.value = '';
-                await saveState();
-                render();
-            }
+            if (!name || state.staff.includes(name)) return;
+            input.value = '';
+            const ok = await safeUpdateDoc('staff', arrayUnion(name));
+            if (ok) showToast(`Added ${name}.`, "success");
         }
-        window.addStaff = addStaff;
 
         async function addManager() {
             const input = document.getElementById('newManagerName');
             const name = input.value.trim();
-            if (name && !state.managers.includes(name)) {
-                state.managers.push(name);
-                input.value = '';
-                await saveState();
-                render();
-            }
+            if (!name || state.managers.includes(name)) return;
+            input.value = '';
+            const ok = await safeUpdateDoc('managers', arrayUnion(name));
+            if (ok) showToast(`Added manager ${name}.`, "success");
         }
-        window.addManager = addManager;
 
         function confirmStaffDelete(staffName) {
             pendingAction = { action: 'delete_staff', staffName };
@@ -811,7 +931,6 @@
             document.getElementById('deleteModal').classList.remove('hidden');
             document.body.classList.add('modal-open');
         }
-        window.confirmStaffDelete = confirmStaffDelete;
 
         function confirmManagerDelete(managerName) {
             pendingAction = { action: 'delete_manager', managerName };
@@ -820,50 +939,56 @@
             document.getElementById('deleteModal').classList.remove('hidden');
             document.body.classList.add('modal-open');
         }
-        window.confirmManagerDelete = confirmManagerDelete;
 
         // --- Modals ---
         function openAddModal(type, staffName) {
             pendingAction = { action: 'add', type, staffName };
             document.getElementById('modalTitle').innerText = type === 'obs' ? 'Add Observation' : 'Add Coaching';
             document.getElementById('modalDesc').innerText = `Adding entry for ${staffName}`;
-            document.getElementById('managerInitials').value = '';
+
+            const initialsInput = document.getElementById('managerInitials');
+            initialsInput.value = localStorage.getItem(LS_KEYS.initials) || '';
+            document.getElementById('entryDateTime').value = toDateTimeLocalValue(new Date());
+
             document.getElementById('initialsModal').classList.remove('hidden');
             document.body.classList.add('modal-open');
-            setTimeout(() => document.getElementById('managerInitials').focus(), 100);
+            setTimeout(() => {
+                initialsInput.focus();
+                initialsInput.select();
+            }, 60);
         }
-        window.openAddModal = openAddModal;
 
         function openGoalModal(staffName) {
             pendingAction = { action: 'goal', staffName };
             document.getElementById('goalModalDesc').innerText = `Setting goal for ${staffName}`;
-            
             const goalData = state.smartGoals[staffName];
-            const goalText = goalData ? (typeof goalData === 'string' ? goalData : goalData.text) : '';
-            
-            document.getElementById('goalText').value = goalText;
+            document.getElementById('goalText').value = goalData ? (typeof goalData === 'string' ? goalData : goalData.text) : '';
             document.getElementById('goalModal').classList.remove('hidden');
             document.body.classList.add('modal-open');
-            setTimeout(() => document.getElementById('goalText').focus(), 100);
+            setTimeout(() => document.getElementById('goalText').focus(), 60);
         }
-        window.openGoalModal = openGoalModal;
 
-        function openAssignManagerModal(staffName) {
-            pendingAction = { action: 'assign_manager', staffName };
-            document.getElementById('assignModalDesc').innerText = `Select a manager for ${staffName}`;
-            
+        function openStaffSettingsModal(staffName) {
+            pendingAction = { action: 'staff_settings', staffName };
+            document.getElementById('staffSettingsDesc').innerText = `Configure ${staffName}`;
+
             const select = document.getElementById('managerSelect');
             let optionsHtml = `<option value="">-- Unassigned --</option>`;
             state.managers.forEach(m => {
                 const isSelected = state.staffAssignments[staffName] === m ? 'selected' : '';
-                optionsHtml += `<option value="${m}" ${isSelected}>${m}</option>`;
+                optionsHtml += `<option value="${escapeHtml(m)}" ${isSelected}>${escapeHtml(m)}</option>`;
             });
             select.innerHTML = optionsHtml;
-            
-            document.getElementById('assignManagerModal').classList.remove('hidden');
+
+            const cfg = getStaffConfig(staffName);
+            document.getElementById('staffLoaToggle').checked = cfg.loa;
+            document.getElementById('customTargetsWrap').classList.toggle('opacity-40', cfg.loa);
+            document.getElementById('customObsGoal').value = cfg.hasCustomObs ? cfg.obsGoal : '';
+            document.getElementById('customCoachGoal').value = cfg.hasCustomCoach ? cfg.coachGoal : '';
+
+            document.getElementById('staffSettingsModal').classList.remove('hidden');
             document.body.classList.add('modal-open');
         }
-        window.openAssignManagerModal = openAssignManagerModal;
 
         function openDeleteModal(type, staffName, recordId) {
             pendingAction = { action: 'delete', type, staffName, recordId };
@@ -872,132 +997,319 @@
             document.getElementById('deleteModal').classList.remove('hidden');
             document.body.classList.add('modal-open');
         }
-        window.openDeleteModal = openDeleteModal;
 
         function closeModals() {
             document.getElementById('initialsModal').classList.add('hidden');
             document.getElementById('deleteModal').classList.add('hidden');
             document.getElementById('goalModal').classList.add('hidden');
-            document.getElementById('assignManagerModal').classList.add('hidden');
+            document.getElementById('staffSettingsModal').classList.add('hidden');
+            if (currentStoreId) document.getElementById('storeModal').classList.add('hidden');
             document.body.classList.remove('modal-open');
             pendingAction = null;
         }
-        window.closeModals = closeModals;
 
+        // --- Modal Submissions (Atomic Firestore Updates) ---
         async function submitEntry() {
+            if (!pendingAction || pendingAction.action !== 'add') return;
             const initials = document.getElementById('managerInitials').value.trim().toUpperCase();
-            if (!initials) return;
+            if (!initials) {
+                showToast("Please enter your initials.", "error");
+                return;
+            }
+            localStorage.setItem(LS_KEYS.initials, initials);
+
+            const dtValue = document.getElementById('entryDateTime').value;
+            const entryDate = dtValue ? new Date(dtValue) : new Date();
+            const timestamp = entryDate.toLocaleString('en-US', { month: 'numeric', day: 'numeric', hour: 'numeric', minute: '2-digit' });
 
             const { type, staffName } = pendingAction;
-            const now = new Date();
-            const timestamp = now.toLocaleString('en-US', { month: 'numeric', day: 'numeric', hour: 'numeric', minute: '2-digit' });
-            
             const record = {
                 id: crypto.randomUUID(),
                 initials,
-                timestamp
+                timestamp,
+                isoDate: entryDate.toISOString()
             };
 
-            state.records[state.viewMonth][type][staffName].push(record);
             closeModals();
-            await saveState();
-            render();
-            showToast("Entry saved successfully.", "success");
+            const ok = await safeUpdateDoc(
+                new FieldPath('records', state.viewMonth, type, staffName),
+                arrayUnion(record)
+            );
+            if (ok) showToast("Entry saved.", "success");
         }
-        window.submitEntry = submitEntry;
 
         async function submitGoal() {
+            if (!pendingAction || pendingAction.action !== 'goal') return;
             const goalText = document.getElementById('goalText').value.trim();
             const { staffName } = pendingAction;
-            
-            if (goalText) {
-                const now = new Date();
-                const timestamp = now.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
-                state.smartGoals[staffName] = { text: goalText, timestamp };
-                showToast("Goal updated.", "success");
-            } else {
-                delete state.smartGoals[staffName];
-                showToast("Goal cleared.", "info");
-            }
-            
             closeModals();
-            await saveState();
-            render();
-        }
-        window.submitGoal = submitGoal;
 
-        async function saveManagerAssignment() {
-            const manager = document.getElementById('managerSelect').value;
-            const staffName = pendingAction.staffName;
-            
-            if (manager) {
-                state.staffAssignments[staffName] = manager;
-                showToast(`Assigned ${staffName} to ${manager}.`, "success");
+            if (goalText) {
+                const timestamp = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+                const ok = await safeUpdateDoc(new FieldPath('smartGoals', staffName), { text: goalText, timestamp });
+                if (ok) showToast("Goal updated.", "success");
             } else {
-                delete state.staffAssignments[staffName];
-                showToast(`${staffName} is now unassigned.`, "info");
+                const ok = await safeUpdateDoc(new FieldPath('smartGoals', staffName), deleteField());
+                if (ok) showToast("Goal cleared.", "info");
             }
-            
-            closeModals();
-            await saveState();
-            render();
         }
-        window.saveManagerAssignment = saveManagerAssignment;
+
+        async function saveStaffSettings() {
+            if (!pendingAction || pendingAction.action !== 'staff_settings') return;
+            const { staffName } = pendingAction;
+            const manager = document.getElementById('managerSelect').value;
+            const loa = document.getElementById('staffLoaToggle').checked;
+
+            const rawObs = document.getElementById('customObsGoal').value.trim();
+            const rawCoach = document.getElementById('customCoachGoal').value.trim();
+            const obsGoal = rawObs !== '' ? Math.max(0, parseInt(rawObs, 10)) : null;
+            const coachGoal = rawCoach !== '' ? Math.max(0, parseInt(rawCoach, 10)) : null;
+
+            closeModals();
+
+            const updates = [
+                new FieldPath('staffAssignments', staffName),
+                manager ? manager : deleteField()
+            ];
+
+            if (!loa && obsGoal === null && coachGoal === null) {
+                updates.push(new FieldPath('staffSettings', staffName), deleteField());
+            } else {
+                updates.push(new FieldPath('staffSettings', staffName), { loa, obsGoal, coachGoal });
+            }
+
+            const ok = await safeUpdateDoc(...updates);
+            if (ok) showToast(`Updated settings for ${staffName}.`, "success");
+        }
 
         async function confirmDelete() {
-            if (pendingAction.action === 'delete_staff') {
-                state.staff = state.staff.filter(s => s !== pendingAction.staffName);
-                delete state.smartGoals[pendingAction.staffName];
-                delete state.staffAssignments[pendingAction.staffName];
-                showToast(`Removed team member ${pendingAction.staffName}.`, "info");
-            } else if (pendingAction.action === 'delete_manager') {
-                state.managers = state.managers.filter(m => m !== pendingAction.managerName);
-                Object.keys(state.staffAssignments).forEach(staff => {
-                    if (state.staffAssignments[staff] === pendingAction.managerName) {
-                        delete state.staffAssignments[staff];
+            if (!pendingAction) return;
+            const action = { ...pendingAction };
+            closeModals();
+
+            if (action.action === 'delete_staff') {
+                const ok = await safeUpdateDoc(
+                    'staff', arrayRemove(action.staffName),
+                    new FieldPath('smartGoals', action.staffName), deleteField(),
+                    new FieldPath('staffAssignments', action.staffName), deleteField(),
+                    new FieldPath('staffSettings', action.staffName), deleteField()
+                );
+                if (ok) showToast(`Removed ${action.staffName}.`, "info");
+            } else if (action.action === 'delete_manager') {
+                const updates = ['managers', arrayRemove(action.managerName)];
+                Object.entries(state.staffAssignments).forEach(([staff, mgr]) => {
+                    if (mgr === action.managerName) {
+                        updates.push(new FieldPath('staffAssignments', staff), deleteField());
                     }
                 });
-                showToast(`Removed manager ${pendingAction.managerName}.`, "info");
-            } else {
-                const { type, staffName, recordId } = pendingAction;
-                state.records[state.viewMonth][type][staffName] = state.records[state.viewMonth][type][staffName].filter(r => r.id !== recordId);
-                showToast("Entry deleted.", "info");
+                const ok = await safeUpdateDoc(...updates);
+                if (ok) {
+                    if (filters.manager === action.managerName) filters.manager = 'ALL';
+                    showToast(`Removed manager ${action.managerName}.`, "info");
+                }
+            } else if (action.action === 'delete') {
+                const { type, staffName, recordId } = action;
+                const list = state.records[state.viewMonth]?.[type]?.[staffName] || [];
+                const targetObj = list.find(r => r.id === recordId);
+                if (!targetObj) return;
+                const ok = await safeUpdateDoc(
+                    new FieldPath('records', state.viewMonth, type, staffName),
+                    arrayRemove(targetObj)
+                );
+                if (ok) showToast("Entry deleted.", "info");
             }
-            
-            closeModals();
-            await saveState();
-            render();
         }
-        window.confirmDelete = confirmDelete;
+
+        // --- One-Click Export (Copy Summary & CSV) ---
+        function getGroupedStaff() {
+            const grouped = { unassigned: [] };
+            state.managers.forEach(m => grouped[m] = []);
+            state.staff.forEach(s => {
+                const mgr = state.staffAssignments[s];
+                if (mgr && grouped[mgr]) grouped[mgr].push(s);
+                else grouped.unassigned.push(s);
+            });
+            Object.keys(grouped).forEach(k => grouped[k].sort((a, b) => a.localeCompare(b)));
+            return grouped;
+        }
+
+        async function copySummary() {
+            const obsStats = calculateTeamProgress('obs');
+            const coachStats = calculateTeamProgress('coach');
+            const grouped = getGroupedStaff();
+            const obsData = state.records[state.viewMonth]?.obs || {};
+            const coachData = state.records[state.viewMonth]?.coach || {};
+
+            const lines = [
+                `ObsoTrak Summary — ${currentStoreName} (${state.viewMonth})`,
+                `Observations: ${obsStats.current}/${obsStats.goal} (${Math.round(obsStats.pct)}%) | Coachings: ${coachStats.current}/${coachStats.goal} (${Math.round(coachStats.pct)}%)`,
+                ''
+            ];
+
+            const appendGroup = (label, list) => {
+                if (!list.length) return;
+                lines.push(`[${label}]`);
+                list.forEach(s => {
+                    const cfg = getStaffConfig(s);
+                    if (cfg.loa) {
+                        lines.push(`- ${s}: LOA`);
+                        return;
+                    }
+                    const oCount = (obsData[s] || []).length;
+                    const cCount = (coachData[s] || []).length;
+                    const goalTag = state.smartGoals[s] ? 'Goal: Set' : 'Goal: None';
+                    lines.push(`- ${s}: Obs ${oCount}/${cfg.obsGoal} | Coach ${cCount}/${cfg.coachGoal} | ${goalTag}`);
+                });
+                lines.push('');
+            };
+
+            state.managers.forEach(m => appendGroup(`${m}'s Team`, grouped[m]));
+            appendGroup('Unassigned', grouped.unassigned);
+
+            try {
+                await navigator.clipboard.writeText(lines.join('\n').trim());
+                showToast("Summary copied to clipboard.", "success");
+            } catch {
+                showToast("Clipboard copy failed. Check browser permissions.", "error");
+            }
+        }
+
+        function exportCSV() {
+            const grouped = getGroupedStaff();
+            const obsData = state.records[state.viewMonth]?.obs || {};
+            const coachData = state.records[state.viewMonth]?.coach || {};
+            const csvEscape = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+
+            const rows = [[
+                'Store', 'Fiscal Month', 'Manager', 'Staff Member', 'Status',
+                'Obs Count', 'Obs Target', 'Obs Entries',
+                'Coach Count', 'Coach Target', 'Coach Entries',
+                'SMART Goal', 'Goal Updated'
+            ]];
+
+            const addGroupRows = (mgrLabel, list) => {
+                list.forEach(s => {
+                    const cfg = getStaffConfig(s);
+                    const obsList = (obsData[s] || []).map(r => `${r.initials} (${r.timestamp})`).join('; ');
+                    const coachList = (coachData[s] || []).map(r => `${r.initials} (${r.timestamp})`).join('; ');
+                    const goalObj = state.smartGoals[s];
+                    const goalText = goalObj ? (typeof goalObj === 'string' ? goalObj : goalObj.text) : '';
+                    const goalDate = goalObj && typeof goalObj === 'object' ? (goalObj.timestamp || '') : '';
+
+                    rows.push([
+                        currentStoreName,
+                        state.viewMonth,
+                        mgrLabel,
+                        s,
+                        cfg.loa ? 'LOA' : 'Active',
+                        (obsData[s] || []).length,
+                        cfg.loa ? 0 : cfg.obsGoal,
+                        obsList,
+                        (coachData[s] || []).length,
+                        cfg.loa ? 0 : cfg.coachGoal,
+                        coachList,
+                        goalText,
+                        goalDate
+                    ]);
+                });
+            };
+
+            state.managers.forEach(m => addGroupRows(m, grouped[m]));
+            addGroupRows('Unassigned', grouped.unassigned);
+
+            const csvContent = rows.map(r => r.map(csvEscape).join(',')).join('\n');
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `ObsoTrak_${currentStoreName}_${state.viewMonth.replace(/\s+/g, '_')}.csv`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast("CSV exported.", "success");
+        }
+
+        // --- Rendering ---
+        function renderFilterBar(groupedStaff) {
+            const bar = document.getElementById('filterBar');
+            const pillClass = (active) => active
+                ? 'bg-blue-600 text-white border-blue-600 shadow-sm'
+                : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-200 dark:hover:bg-slate-700';
+
+            let html = `
+                <button data-action="filter-manager" data-filter="ALL" class="px-3 py-1.5 rounded-xl text-xs font-bold border transition-all ${pillClass(filters.manager === 'ALL')}">
+                    All
+                </button>
+            `;
+
+            state.managers.forEach(m => {
+                html += `
+                    <button data-action="filter-manager" data-filter="${escapeHtml(m)}" class="px-3 py-1.5 rounded-xl text-xs font-bold border transition-all ${pillClass(filters.manager === m)}">
+                        ${escapeHtml(m)}
+                    </button>
+                `;
+            });
+
+            if (groupedStaff.unassigned.length > 0) {
+                html += `
+                    <button data-action="filter-manager" data-filter="UNASSIGNED" class="px-3 py-1.5 rounded-xl text-xs font-bold border transition-all ${pillClass(filters.manager === 'UNASSIGNED')}">
+                        Unassigned
+                    </button>
+                `;
+            }
+
+            html += `
+                <div class="h-4 w-px bg-slate-200 dark:bg-slate-700 mx-1 hidden sm:block"></div>
+                <button data-action="toggle-incomplete" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border transition-all ${filters.incompleteOnly
+                    ? 'bg-amber-500 text-white border-amber-500 shadow-sm'
+                    : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-200 dark:hover:bg-slate-700'}">
+                    <i data-lucide="filter" class="w-3.5 h-3.5"></i>
+                    Incomplete Only
+                </button>
+            `;
+
+            bar.innerHTML = html;
+        }
+
+        function getVisibleGroups(groupedStaff) {
+            const groups = [];
+            if (filters.manager === 'ALL') {
+                state.managers.forEach(m => groups.push({ mgr: m, list: groupedStaff[m] }));
+                if (groupedStaff.unassigned.length > 0) groups.push({ mgr: null, list: groupedStaff.unassigned });
+            } else if (filters.manager === 'UNASSIGNED') {
+                groups.push({ mgr: null, list: groupedStaff.unassigned });
+            } else if (groupedStaff[filters.manager]) {
+                groups.push({ mgr: filters.manager, list: groupedStaff[filters.manager] });
+            }
+            return groups;
+        }
 
         function render() {
             ensureMonthStructure(state.viewMonth);
 
-            // Month Options render with chronological sorting
+            // Month Options (chronological)
             const monthSelect = document.getElementById('monthSelect');
             const allMonths = Object.keys(state.records);
             if (!allMonths.includes(state.currentFiscalMonth)) allMonths.push(state.currentFiscalMonth);
-            
+
             monthSelect.innerHTML = allMonths.sort((a, b) => {
                 const [monthA, yearA] = a.split(' ');
                 const [monthB, yearB] = b.split(' ');
-                
-                if (yearA !== yearB) return parseInt(yearA) - parseInt(yearB);
+                if (yearA !== yearB) return parseInt(yearA, 10) - parseInt(yearB, 10);
                 return MONTH_NAMES.indexOf(monthA) - MONTH_NAMES.indexOf(monthB);
-            }).map(m => 
-                `<option value="${m}" ${m === state.viewMonth ? 'selected' : ''}>${m}${m === state.currentFiscalMonth ? ' (Current)' : ''}</option>`
+            }).map(m =>
+                `<option value="${escapeHtml(m)}" ${m === state.viewMonth ? 'selected' : ''}>${escapeHtml(m)}${m === state.currentFiscalMonth ? ' (Current)' : ''}</option>`
             ).join('');
 
-            // Month Progress UI Logic
+            // Month Progress Bar
             const timePct = calculateMonthProgress(state.viewMonth);
             const monthProgContainer = document.getElementById('monthProgressBar');
             monthProgContainer.classList.remove('hidden');
             monthProgContainer.innerHTML = `
                 <div class="flex justify-between items-center mb-1">
                     <span class="text-[9px] font-bold text-slate-400 uppercase tracking-wider">Time Elapsed</span>
-                    <span class="text-[9px] font-bold text-slate-500">${Math.round(timePct)}%</span>
+                    <span class="text-[9px] font-bold text-slate-500 dark:text-slate-400">${Math.round(timePct)}%</span>
                 </div>
-                <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden shadow-inner">
+                <div class="w-full h-1.5 bg-slate-100 dark:bg-slate-700 rounded-full overflow-hidden shadow-inner">
                     <div class="h-full bg-blue-400 transition-all duration-700 ease-out" style="width: ${timePct}%"></div>
                 </div>
             `;
@@ -1005,271 +1317,243 @@
             const isObsHidden = document.getElementById('obsSection').classList.contains('hidden');
             const isCoachHidden = document.getElementById('coachSection').classList.contains('hidden');
 
-            // Observation Team Progress UI
-            const obsStats = calculateTeamProgress('obs');
-            const obsColor = getProgressColorClass(obsStats.pct, timePct);
-            document.getElementById('obsHeaderRight').innerHTML = `
-                <div class="hidden sm:flex flex-col items-end">
-                    <span class="text-[9px] font-bold text-slate-400 uppercase tracking-wider mb-1">Team: ${Math.round(obsStats.pct)}%</span>
-                    <div class="w-24 h-1.5 bg-slate-100 rounded-full overflow-hidden shadow-inner">
-                        <div class="h-full ${obsColor} transition-all duration-700 ease-out" style="width: ${obsStats.pct}%"></div>
+            // Team Progress Headers
+            const renderHeaderStats = (type, containerId, isHidden, iconId) => {
+                const stats = calculateTeamProgress(type);
+                const color = getProgressColorClass(stats.pct, timePct);
+                document.getElementById(containerId).innerHTML = `
+                    <div class="hidden sm:flex flex-col items-end">
+                        <span class="text-[9px] font-bold text-slate-400 uppercase tracking-wider mb-1">Team: ${Math.round(stats.pct)}%</span>
+                        <div class="w-24 h-1.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden shadow-inner">
+                            <div class="h-full ${color} transition-all duration-700 ease-out" style="width: ${stats.pct}%"></div>
+                        </div>
                     </div>
-                </div>
-                <span class="text-xs bg-slate-100 text-slate-600 px-3 py-1 rounded-full font-bold tracking-wide border border-slate-200 shadow-sm shrink-0">${obsStats.current} / ${obsStats.goal}</span>
-                <i data-lucide="chevron-down" id="obsSection-icon" class="w-5 h-5 text-slate-400 transition-transform duration-300 ${isObsHidden ? '-rotate-90' : ''}"></i>
-            `;
+                    <span class="text-xs bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 px-3 py-1 rounded-full font-bold tracking-wide border border-slate-200 dark:border-slate-700 shadow-sm shrink-0">${stats.current} / ${stats.goal}</span>
+                    <i data-lucide="chevron-down" id="${iconId}" class="w-5 h-5 text-slate-400 transition-transform duration-300 ${isHidden ? '-rotate-90' : ''}"></i>
+                `;
+            };
 
-            // Coaching Team Progress UI
-            const coachStats = calculateTeamProgress('coach');
-            const coachColor = getProgressColorClass(coachStats.pct, timePct);
-            document.getElementById('coachHeaderRight').innerHTML = `
-                <div class="hidden sm:flex flex-col items-end">
-                    <span class="text-[9px] font-bold text-slate-400 uppercase tracking-wider mb-1">Team: ${Math.round(coachStats.pct)}%</span>
-                    <div class="w-24 h-1.5 bg-slate-100 rounded-full overflow-hidden shadow-inner">
-                        <div class="h-full ${coachColor} transition-all duration-700 ease-out" style="width: ${coachStats.pct}%"></div>
-                    </div>
-                </div>
-                <span class="text-xs bg-slate-100 text-slate-600 px-3 py-1 rounded-full font-bold tracking-wide border border-slate-200 shadow-sm shrink-0">${coachStats.current} / ${coachStats.goal}</span>
-                <i data-lucide="chevron-down" id="coachSection-icon" class="w-5 h-5 text-slate-400 transition-transform duration-300 ${isCoachHidden ? '-rotate-90' : ''}"></i>
-            `;
+            renderHeaderStats('obs', 'obsHeaderRight', isObsHidden, 'obsSection-icon');
+            renderHeaderStats('coach', 'coachHeaderRight', isCoachHidden, 'coachSection-icon');
 
-            // Group staff by manager assignment
-            const groupedStaff = { unassigned: [] };
-            state.managers.forEach(m => groupedStaff[m] = []);
-            state.staff.forEach(s => {
-                const mgr = state.staffAssignments[s];
-                if (mgr && groupedStaff[mgr]) {
-                    groupedStaff[mgr].push(s);
-                } else {
-                    groupedStaff.unassigned.push(s);
-                }
-            });
-            Object.keys(groupedStaff).forEach(k => groupedStaff[k].sort((a,b) => a.localeCompare(b)));
+            const groupedStaff = getGroupedStaff();
+            renderFilterBar(groupedStaff);
 
             // Render Managers Tags
             const managerContainer = document.getElementById('managerContainer');
-            managerContainer.innerHTML = state.managers.map((m) => {
-                const c = getManagerColor(m);
-                return `
-                <div class="flex items-center gap-1.5 ${c.bg} ${c.text} px-4 py-1.5 rounded-xl text-sm font-bold shadow-sm border ${c.border} transition-all group">
-                    <i data-lucide="user-check" class="w-4 h-4"></i> ${m}
-                    <button onclick="confirmManagerDelete('${m}')" class="opacity-60 hover:opacity-100 hover:text-red-600 transition-all focus:outline-none p-0.5 rounded-full ml-1">
-                        <i data-lucide="x" class="w-4 h-4"></i>
-                    </button>
-                </div>
-                `;
-            }).join('');
-            
-            if (state.managers.length === 0) {
-                managerContainer.innerHTML = '<span class="text-sm text-slate-400 italic font-medium py-1.5">No managers added yet.</span>';
-            }
+            managerContainer.innerHTML = state.managers.length
+                ? state.managers.map(m => {
+                    const c = getManagerColor(m);
+                    return `
+                        <div class="flex items-center gap-1.5 ${c.bg} ${c.text} px-4 py-1.5 rounded-xl text-sm font-bold shadow-sm border ${c.border} transition-all group">
+                            <i data-lucide="user-check" class="w-4 h-4"></i> ${escapeHtml(m)}
+                            <button data-action="delete-manager" data-manager="${escapeHtml(m)}" class="opacity-60 hover:opacity-100 hover:text-red-600 dark:hover:text-red-400 transition-all focus:outline-none p-0.5 rounded-full ml-1">
+                                <i data-lucide="x" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    `;
+                }).join('')
+                : '<span class="text-sm text-slate-400 italic font-medium py-1.5">No managers added yet.</span>';
 
             // Render Staff Tags
             const staffContainer = document.getElementById('staffContainer');
             let staffHtml = '';
-            
             const renderStaffTag = (s, mgr) => {
                 const color = getManagerColor(mgr);
-                const mgrHtml = mgr ? `<span class="${color.bg} ${color.text} text-[10px] px-1.5 py-0.5 rounded-md ml-1 shadow-sm border ${color.border} whitespace-nowrap">${mgr}</span>` : '';
+                const cfg = getStaffConfig(s);
+                const mgrHtml = mgr ? `<span class="${color.bg} ${color.text} text-[10px] px-1.5 py-0.5 rounded-md ml-1 border ${color.border} whitespace-nowrap">${escapeHtml(mgr)}</span>` : '';
+                const loaHtml = cfg.loa ? `<span class="bg-amber-100 dark:bg-amber-950 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800 text-[10px] px-1.5 py-0.5 rounded-md font-bold">LOA</span>` : '';
+                const customHtml = (!cfg.loa && (cfg.hasCustomObs || cfg.hasCustomCoach))
+                    ? `<span class="bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 text-[10px] px-1.5 py-0.5 rounded-md font-bold">${cfg.obsGoal}/${cfg.coachGoal}</span>`
+                    : '';
                 return `
-                <div onclick="openAssignManagerModal('${s}')" title="Click to assign manager" class="cursor-pointer inline-flex items-center gap-1.5 bg-white text-slate-700 px-3 py-1.5 rounded-full text-sm font-semibold border border-slate-200 shadow-sm hover:shadow hover:border-blue-300 hover:bg-slate-50 transition-all group whitespace-nowrap">
-                    <span>${s}</span> ${mgrHtml}
-                    <button onclick="event.stopPropagation(); confirmStaffDelete('${s}')" class="text-slate-400 hover:text-red-500 transition-colors focus:outline-none p-0.5 rounded-full hover:bg-red-50 ml-1">
-                        <i data-lucide="x" class="w-4 h-4"></i>
-                    </button>
-                </div>
+                    <div data-action="open-staff-settings" data-staff="${escapeHtml(s)}" title="Click to edit manager, LOA, or custom targets" class="cursor-pointer inline-flex items-center gap-1.5 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 px-3 py-1.5 rounded-full text-sm font-semibold border border-slate-200 dark:border-slate-700 shadow-sm hover:shadow hover:border-blue-300 dark:hover:border-blue-500 hover:bg-slate-50 dark:hover:bg-slate-700/80 transition-all group whitespace-nowrap ${cfg.loa ? 'opacity-70' : ''}">
+                        <span>${escapeHtml(s)}</span> ${mgrHtml} ${loaHtml} ${customHtml}
+                        <button data-action="delete-staff" data-staff="${escapeHtml(s)}" class="text-slate-400 hover:text-red-500 transition-colors focus:outline-none p-0.5 rounded-full hover:bg-red-50 dark:hover:bg-red-950/60 ml-1">
+                            <i data-lucide="x" class="w-4 h-4"></i>
+                        </button>
+                    </div>
                 `;
             };
 
             state.managers.forEach(mgr => {
                 if (groupedStaff[mgr].length > 0) {
-                    staffHtml += `<div class="w-full text-[10px] font-bold text-slate-400 uppercase tracking-wider mt-2 mb-1 ml-1 border-b border-slate-100 pb-1">${mgr}'s Team</div>`;
-                    groupedStaff[mgr].forEach(s => {
-                        staffHtml += renderStaffTag(s, mgr);
-                    });
+                    staffHtml += `<div class="w-full text-[10px] font-bold text-slate-400 uppercase tracking-wider mt-2 mb-1 ml-1 border-b border-slate-100 dark:border-slate-800 pb-1">${escapeHtml(mgr)}'s Team</div>`;
+                    groupedStaff[mgr].forEach(s => { staffHtml += renderStaffTag(s, mgr); });
                 }
             });
-
             if (groupedStaff.unassigned.length > 0) {
-                staffHtml += `<div class="w-full text-[10px] font-bold text-slate-400 uppercase tracking-wider mt-2 mb-1 ml-1 border-b border-slate-100 pb-1">Unassigned</div>`;
-                groupedStaff.unassigned.forEach(s => {
-                    staffHtml += renderStaffTag(s, null);
-                });
+                staffHtml += `<div class="w-full text-[10px] font-bold text-slate-400 uppercase tracking-wider mt-2 mb-1 ml-1 border-b border-slate-100 dark:border-slate-800 pb-1">Unassigned</div>`;
+                groupedStaff.unassigned.forEach(s => { staffHtml += renderStaffTag(s, null); });
             }
-            staffContainer.innerHTML = staffHtml;
+            staffContainer.innerHTML = staffHtml || '<span class="text-sm text-slate-400 italic font-medium py-1.5">No staff members added yet.</span>';
+
+            const visibleGroups = getVisibleGroups(groupedStaff);
 
             // Render SMART Goals Table
             const goalTableBody = document.getElementById('goalTableBody');
             let goalHtml = '';
-            
-            const renderGoalRowGroup = (mgr, staffList) => {
-                if (staffList.length === 0) return '';
-                let html = '';
-                if (mgr) {
-                    const c = getManagerColor(mgr);
-                    html += `<tr class="${c.bg}/30"><td colspan="3" class="px-6 py-2 text-[10px] font-bold uppercase tracking-wider ${c.text} border-y ${c.border}">${mgr}'s Team</td></tr>`;
-                } else {
-                    html += `<tr class="bg-slate-50/80"><td colspan="3" class="px-6 py-2 text-[10px] font-bold text-slate-500 uppercase tracking-wider border-y border-slate-200">Unassigned</td></tr>`;
-                }
-                
-                staffList.forEach(staffName => {
+            visibleGroups.forEach(({ mgr, list }) => {
+                if (!list.length) return;
+                const c = getManagerColor(mgr);
+                goalHtml += `<tr class="${c.rowBg}"><td colspan="3" class="px-6 py-2 text-[10px] font-bold uppercase tracking-wider ${c.text} border-y ${c.border}">${mgr ? `${escapeHtml(mgr)}'s Team` : 'Unassigned'}</td></tr>`;
+
+                list.forEach(staffName => {
                     const goalData = state.smartGoals[staffName];
-                    const color = getManagerColor(mgr);
-                    const managerBadge = mgr ? `<span class="ml-2 text-[10px] ${color.bg} ${color.text} px-2 py-0.5 rounded-md font-bold border ${color.border} shadow-sm whitespace-nowrap">${mgr}</span>` : '';
-                    
+                    const cfg = getStaffConfig(staffName);
+                    const managerBadge = mgr ? `<span class="ml-2 text-[10px] ${c.bg} ${c.text} px-2 py-0.5 rounded-md font-bold border ${c.border} shadow-sm whitespace-nowrap">${escapeHtml(mgr)}</span>` : '';
+                    const loaBadge = cfg.loa ? `<span class="ml-1.5 text-[10px] bg-amber-100 dark:bg-amber-950 text-amber-700 dark:text-amber-300 px-1.5 py-0.5 rounded-md font-bold border border-amber-200 dark:border-amber-800">LOA</span>` : '';
+
                     let currentGoalHtml = '<span class="text-slate-400/80 italic font-medium">No active goal set.</span>';
-                    
                     if (goalData) {
-                        const text = typeof goalData === 'string' ? goalData : goalData.text;
-                        const timestampHtml = goalData.timestamp ? `<div class="text-[11px] font-bold text-rose-500/90 mt-1.5 uppercase tracking-wider flex items-center gap-1"><i data-lucide="clock" class="w-3.5 h-3.5"></i>Set on ${goalData.timestamp}</div>` : '';
-                        currentGoalHtml = `<div class="font-medium text-slate-800">${text}</div>${timestampHtml}`;
+                        const text = escapeHtml(typeof goalData === 'string' ? goalData : goalData.text);
+                        const ts = goalData.timestamp ? `<div class="text-[11px] font-bold text-rose-500/90 dark:text-rose-400 mt-1.5 uppercase tracking-wider flex items-center gap-1"><i data-lucide="clock" class="w-3.5 h-3.5"></i>Set on ${escapeHtml(goalData.timestamp)}</div>` : '';
+                        currentGoalHtml = `<div class="font-medium text-slate-800 dark:text-slate-100">${text}</div>${ts}`;
                     }
 
-                    html += `
-                        <tr class="group hover:bg-blue-50/40 transition-all duration-200 border-b border-transparent hover:border-blue-100">
-                            <td class="px-6 py-4 font-bold text-slate-900 whitespace-nowrap">
+                    goalHtml += `
+                        <tr class="group hover:bg-blue-50/40 dark:hover:bg-slate-800/50 transition-all duration-200 ${cfg.loa ? 'opacity-60' : ''}">
+                            <td class="px-6 py-4 font-bold text-slate-900 dark:text-slate-100 whitespace-nowrap">
                                 <div class="flex items-center">
-                                    <span>${staffName}</span>
+                                    <span>${escapeHtml(staffName)}</span>
                                     ${managerBadge}
+                                    ${loaBadge}
                                 </div>
                             </td>
-                            <td class="px-6 py-4 text-slate-700 max-w-md whitespace-pre-wrap">${currentGoalHtml}</td>
+                            <td class="px-6 py-4 text-slate-700 dark:text-slate-300 max-w-md whitespace-pre-wrap">${currentGoalHtml}</td>
                             <td class="px-6 py-4 text-right">
-                                <button onclick="openGoalModal('${staffName}')" class="text-rose-600 hover:text-rose-800 bg-rose-50 hover:bg-rose-100 hover:shadow-sm p-2 rounded-xl transition-all focus:outline-none transform hover:scale-105 active:scale-95" title="Update Goal">
-                                    <i data-lucide="pencil" class="w-4.5 h-4.5"></i>
+                                <button data-action="open-goal" data-staff="${escapeHtml(staffName)}" class="text-rose-600 dark:text-rose-400 hover:text-rose-800 bg-rose-50 dark:bg-rose-950/60 hover:bg-rose-100 dark:hover:bg-rose-900/60 hover:shadow-sm p-2 rounded-xl transition-all focus:outline-none transform hover:scale-105 active:scale-95" title="Update Goal">
+                                    <i data-lucide="pencil" class="w-4 h-4"></i>
                                 </button>
                             </td>
                         </tr>
                     `;
                 });
-                return html;
-            };
+            });
+            goalTableBody.innerHTML = goalHtml || `<tr><td colspan="3" class="px-6 py-8 text-center text-sm text-slate-400 italic">No staff match the current filter.</td></tr>`;
 
-            state.managers.forEach(mgr => goalHtml += renderGoalRowGroup(mgr, groupedStaff[mgr]));
-            if (groupedStaff.unassigned.length > 0) goalHtml += renderGoalRowGroup(null, groupedStaff.unassigned);
-            goalTableBody.innerHTML = goalHtml;
-
-            renderTable('obs', 'obsTableBody', GOALS.obs, groupedStaff);
-            renderTable('coach', 'coachTableBody', GOALS.coach, groupedStaff);
+            renderTable('obs', 'obsTableBody', visibleGroups);
+            renderTable('coach', 'coachTableBody', visibleGroups);
 
             lucide.createIcons();
         }
 
-        function renderTable(type, tbodyId, goal, groupedStaff) {
+        function renderTable(type, tbodyId, visibleGroups) {
             const tbody = document.getElementById(tbodyId);
-            const monthData = state.records[state.viewMonth][type];
+            const monthData = state.records[state.viewMonth]?.[type] || {};
             const isCurrentMonth = state.viewMonth === state.currentFiscalMonth;
             const timePct = calculateMonthProgress(state.viewMonth);
             let tableHtml = '';
 
-            const renderRowGroup = (mgr, staffList) => {
-                if (staffList.length === 0) return '';
-                
-                let teamGoal = staffList.length * goal;
-                let teamCurrent = 0;
-                staffList.forEach(staffName => {
-                    const entries = monthData[staffName] || [];
-                    teamCurrent += Math.min(entries.length, goal);
-                });
-                let teamPct = teamGoal === 0 ? 0 : (teamCurrent / teamGoal) * 100;
-                let barColor = getProgressColorClass(teamPct, timePct);
+            visibleGroups.forEach(({ mgr, list }) => {
+                const filteredList = filters.incompleteOnly
+                    ? list.filter(staffName => {
+                        const cfg = getStaffConfig(staffName);
+                        if (cfg.loa) return false;
+                        const target = getStaffTarget(staffName, type);
+                        const count = (monthData[staffName] || []).length;
+                        return count < target;
+                    })
+                    : list;
 
-                let html = '';
-                if (mgr) {
-                    const c = getManagerColor(mgr);
-                    html += `
-                    <tr class="${c.bg}/30">
+                if (!filteredList.length) return;
+
+                const groupStats = calculateTeamProgress(type, list);
+                const barColor = getProgressColorClass(groupStats.pct, timePct);
+                const c = getManagerColor(mgr);
+
+                tableHtml += `
+                    <tr class="${c.rowBg}">
                         <td colspan="4" class="px-6 py-2 border-y ${c.border}">
                             <div class="flex justify-between items-center w-full">
-                                <span class="text-[10px] font-bold uppercase tracking-wider ${c.text}">${mgr}'s Team</span>
+                                <span class="text-[10px] font-bold uppercase tracking-wider ${c.text}">${mgr ? `${escapeHtml(mgr)}'s Team` : 'Unassigned'}</span>
                                 <div class="flex items-center gap-3">
                                     <div class="hidden sm:flex flex-col items-end">
-                                        <div class="w-24 h-1.5 bg-white/60 rounded-full overflow-hidden shadow-inner">
-                                            <div class="h-full ${barColor} transition-all duration-700 ease-out" style="width: ${teamPct}%"></div>
+                                        <div class="w-24 h-1.5 bg-white/70 dark:bg-slate-800 rounded-full overflow-hidden shadow-inner">
+                                            <div class="h-full ${barColor} transition-all duration-700 ease-out" style="width: ${groupStats.pct}%"></div>
                                         </div>
                                     </div>
-                                    <span class="text-[10px] font-bold ${c.text} bg-white/60 px-2 py-0.5 rounded-full shadow-sm border border-white/40">${teamCurrent} / ${teamGoal}</span>
+                                    <span class="text-[10px] font-bold ${c.text} bg-white/70 dark:bg-slate-900/70 px-2 py-0.5 rounded-full shadow-sm border ${c.border}">${groupStats.current} / ${groupStats.goal}</span>
                                 </div>
                             </div>
                         </td>
-                    </tr>`;
-                } else {
-                    html += `
-                    <tr class="bg-slate-50/80">
-                        <td colspan="4" class="px-6 py-2 border-y border-slate-200">
-                            <div class="flex justify-between items-center w-full">
-                                <span class="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Unassigned</span>
-                                <div class="flex items-center gap-3">
-                                    <div class="hidden sm:flex flex-col items-end">
-                                        <div class="w-24 h-1.5 bg-slate-200/60 rounded-full overflow-hidden shadow-inner">
-                                            <div class="h-full ${barColor} transition-all duration-700 ease-out" style="width: ${teamPct}%"></div>
-                                        </div>
-                                    </div>
-                                    <span class="text-[10px] font-bold text-slate-600 bg-white px-2 py-0.5 rounded-full shadow-sm border border-slate-200/60">${teamCurrent} / ${teamGoal}</span>
-                                </div>
-                            </div>
-                        </td>
-                    </tr>`;
-                }
+                    </tr>
+                `;
 
-                staffList.forEach(staffName => {
+                filteredList.forEach(staffName => {
+                    const cfg = getStaffConfig(staffName);
+                    const target = type === 'obs' ? cfg.obsGoal : cfg.coachGoal;
                     const entries = monthData[staffName] || [];
                     const count = entries.length;
-                    const progressPct = Math.min((count / goal) * 100, 100);
-                    const progressColor = count >= goal ? 'bg-gradient-to-r from-emerald-400 to-emerald-500 shadow-emerald-200 shadow-sm' : (count > 0 ? 'bg-gradient-to-r from-amber-400 to-amber-500 shadow-amber-200 shadow-sm' : 'bg-slate-200');
-                    
-                    const color = getManagerColor(mgr);
-                    const managerBadge = mgr ? `<span class="ml-2 text-[10px] ${color.bg} ${color.text} px-2 py-0.5 rounded-md font-bold border ${color.border} shadow-sm whitespace-nowrap">${mgr}</span>` : '';
+                    const progressPct = target === 0 ? 100 : Math.min((count / target) * 100, 100);
+                    const progressColor = count >= target
+                        ? 'bg-gradient-to-r from-emerald-400 to-emerald-500 shadow-emerald-200/50 shadow-sm'
+                        : (count > 0 ? 'bg-gradient-to-r from-amber-400 to-amber-500 shadow-amber-200/50 shadow-sm' : 'bg-slate-200 dark:bg-slate-700');
+
+                    const managerBadge = mgr ? `<span class="ml-2 text-[10px] ${c.bg} ${c.text} px-2 py-0.5 rounded-md font-bold border ${c.border} shadow-sm whitespace-nowrap">${escapeHtml(mgr)}</span>` : '';
+                    const loaBadge = cfg.loa ? `<span class="ml-1.5 text-[10px] bg-amber-100 dark:bg-amber-950 text-amber-700 dark:text-amber-300 px-1.5 py-0.5 rounded-md font-bold border border-amber-200 dark:border-amber-800">LOA</span>` : '';
 
                     let slotsHtml = entries.map(entry => `
-                        <button onclick="openDeleteModal('${type}', '${staffName}', '${entry.id}')" class="slot-pill group inline-flex items-center gap-1.5 bg-indigo-50 border border-indigo-200/60 text-indigo-700 px-3 py-1.5 rounded-xl text-xs font-bold mr-2 mb-2 hover:bg-red-50 hover:border-red-200 hover:text-red-700 transition-all">
-                            ${entry.initials} <span class="text-indigo-400/80 font-semibold text-[10px] group-hover:text-red-400">${entry.timestamp}</span>
-                            <i data-lucide="trash-2" class="w-3.5 h-3.5 opacity-0 group-hover:opacity-100 transition-opacity absolute -right-1 -top-1 bg-red-100 text-red-600 rounded-full p-0.5 shadow-sm hidden group-hover:block"></i>
+                        <button data-action="open-delete-entry" data-type="${type}" data-staff="${escapeHtml(staffName)}" data-id="${escapeHtml(entry.id)}" class="slot-pill relative group/pill inline-flex items-center gap-1.5 bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-200/60 dark:border-indigo-800/70 text-indigo-700 dark:text-indigo-300 px-3 py-1.5 rounded-xl text-xs font-bold mr-2 mb-2 hover:bg-red-50 dark:hover:bg-red-950/70 hover:border-red-200 dark:hover:border-red-800 hover:text-red-700 dark:hover:text-red-300 transition-all">
+                            ${escapeHtml(entry.initials)} <span class="text-indigo-400/90 dark:text-indigo-400 font-semibold text-[10px] group-hover/pill:text-red-400">${escapeHtml(entry.timestamp)}</span>
                         </button>
                     `).join('');
 
-                    for (let i = count; i < goal; i++) {
-                        slotsHtml += `<span class="inline-flex items-center justify-center w-8 h-8 rounded-xl border border-dashed border-slate-300 bg-slate-50/50 text-slate-400 mr-2 mb-2 text-xs font-bold shadow-sm">${i+1}</span>`;
+                    if (!cfg.loa) {
+                        for (let i = count; i < target; i++) {
+                            if (isCurrentMonth) {
+                                slotsHtml += `
+                                    <button data-action="open-add" data-type="${type}" data-staff="${escapeHtml(staffName)}" title="Click to log entry" class="inline-flex items-center justify-center w-8 h-8 rounded-xl border border-dashed border-slate-300 dark:border-slate-600 bg-slate-50/50 dark:bg-slate-800/40 text-slate-400 hover:border-blue-400 hover:bg-blue-50 dark:hover:bg-blue-950/50 hover:text-blue-600 dark:hover:text-blue-400 mr-2 mb-2 text-xs font-bold transition-all cursor-pointer">
+                                        ${i + 1}
+                                    </button>
+                                `;
+                            } else {
+                                slotsHtml += `<span class="inline-flex items-center justify-center w-8 h-8 rounded-xl border border-dashed border-slate-300 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/40 text-slate-400 mr-2 mb-2 text-xs font-bold">${i + 1}</span>`;
+                            }
+                        }
+                    } else if (!entries.length) {
+                        slotsHtml = `<span class="text-xs italic text-slate-400">Excluded (On Leave)</span>`;
                     }
 
-                    html += `
-                        <tr class="group hover:bg-blue-50/40 transition-all duration-200 border-b border-transparent hover:border-blue-100">
-                            <td class="px-6 py-4 font-bold text-slate-900 whitespace-nowrap">
+                    const progressCellHtml = cfg.loa
+                        ? `<span class="text-xs font-bold text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/60 px-2.5 py-1 rounded-lg border border-amber-200/70 dark:border-amber-800/60">LOA</span>`
+                        : `<div class="flex items-center gap-3">
+                                <div class="w-20 h-2.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden shadow-inner">
+                                    <div class="h-full ${progressColor} transition-all duration-700 ease-out rounded-full" style="width: ${progressPct}%"></div>
+                                </div>
+                                <span class="text-xs font-extrabold tracking-wide ${count >= target ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-500 dark:text-slate-400'}">${count}/${target}</span>
+                           </div>`;
+
+                    tableHtml += `
+                        <tr class="group hover:bg-blue-50/40 dark:hover:bg-slate-800/50 transition-all duration-200 ${cfg.loa ? 'opacity-65' : ''}">
+                            <td class="px-6 py-4 font-bold text-slate-900 dark:text-slate-100 whitespace-nowrap">
                                 <div class="flex items-center">
-                                    <span>${staffName}</span>
+                                    <span>${escapeHtml(staffName)}</span>
                                     ${managerBadge}
+                                    ${loaBadge}
+                                    <button data-action="open-staff-settings" data-staff="${escapeHtml(staffName)}" title="Staff settings (Manager, LOA, Targets)" class="ml-2 opacity-0 group-hover:opacity-100 text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 transition-opacity p-1 rounded-lg">
+                                        <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i>
+                                    </button>
                                 </div>
                             </td>
+                            <td class="px-6 py-4">${progressCellHtml}</td>
                             <td class="px-6 py-4">
-                                <div class="flex items-center gap-3">
-                                    <div class="w-20 h-2.5 bg-slate-100 rounded-full overflow-hidden shadow-inner">
-                                        <div class="h-full ${progressColor} transition-all duration-700 ease-out rounded-full" style="width: ${progressPct}%"></div>
-                                    </div>
-                                    <span class="text-xs font-extrabold tracking-wide ${count >= goal ? 'text-emerald-600' : 'text-slate-500'}">${count}/${goal}</span>
-                                </div>
-                            </td>
-                            <td class="px-6 py-4">
-                                <div class="flex flex-wrap items-center relative">
-                                    ${slotsHtml}
-                                </div>
+                                <div class="flex flex-wrap items-center relative">${slotsHtml}</div>
                             </td>
                             <td class="px-6 py-4 text-right">
-                                ${isCurrentMonth ? `
-                                <button onclick="openAddModal('${type}', '${staffName}')" class="text-blue-600 hover:text-blue-800 bg-blue-50 hover:bg-blue-100 hover:shadow-sm p-2 rounded-xl transition-all focus:outline-none transform hover:scale-105 active:scale-95" title="Add Entry">
-                                    <i data-lucide="plus" class="w-5 h-5"></i>
-                                </button>
-                                ` : '<span class="text-xs font-bold text-slate-400/80 italic bg-slate-100 px-2.5 py-1 rounded-lg">Archived</span>'}
+                                ${isCurrentMonth
+                                    ? `<button data-action="open-add" data-type="${type}" data-staff="${escapeHtml(staffName)}" class="text-blue-600 dark:text-blue-400 hover:text-blue-800 bg-blue-50 dark:bg-blue-950/60 hover:bg-blue-100 dark:hover:bg-blue-900/60 hover:shadow-sm p-2 rounded-xl transition-all focus:outline-none transform hover:scale-105 active:scale-95" title="Add Entry">
+                                           <i data-lucide="plus" class="w-5 h-5"></i>
+                                       </button>`
+                                    : '<span class="text-xs font-bold text-slate-400/80 italic bg-slate-100 dark:bg-slate-800 px-2.5 py-1 rounded-lg">Archived</span>'
+                                }
                             </td>
                         </tr>
                     `;
                 });
-                return html;
-            };
+            });
 
-            state.managers.forEach(mgr => tableHtml += renderRowGroup(mgr, groupedStaff[mgr]));
-            if (groupedStaff.unassigned.length > 0) tableHtml += renderRowGroup(null, groupedStaff.unassigned);
-            
-            tbody.innerHTML = tableHtml;
+            tbody.innerHTML = tableHtml || `<tr><td colspan="4" class="px-6 py-8 text-center text-sm text-slate-400 italic">${filters.incompleteOnly ? 'All caught up for this filter!' : 'No staff match the current filter.'}</td></tr>`;
         }
 
         window.onload = init;
